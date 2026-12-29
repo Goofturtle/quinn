@@ -2,7 +2,7 @@
 
 The landing page of Quinn, a voice assistant for Windows PCs: https://goofturtle.github.io/quinn/
 
-Plain HTML, CSS and JavaScript, no build step. The installer is not in this repository.
+Plain HTML, CSS and JavaScript, no build step. The installer is under [Releases](https://github.com/Goofturtle/quinn/releases).
 
 ## Credits
 
