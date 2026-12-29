@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quinn, a voice assistant for your Windows PC</title>
+<meta name="description" content="Say what you need, approve it, and Quinn does the work on your screen, with your own Claude key. Without a key, talking, timers and reminders are free. A beta for Windows 10 and 11.">
+<meta name="theme-color" content="#f4f5f8">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quinn, a voice assistant for your Windows PC">
+<meta property="og:description" content="Say what you need, approve it, and Quinn does the work on your screen. For that it needs your own Claude key. Without one, talking is free.">
+<meta property="og:url" content="https://goofturtle.github.io/quinn/"><meta property="og:image" content="https://goofturtle.github.io/quinn/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tell your PC what to do. Quinn moves an appointment in a calendar.">
+<link rel="canonical" href="https://goofturtle.github.io/quinn/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="brand/icon-48.png" sizes="48x48" type="image/png"><link rel="apple-touch-icon" href="brand/icon-180.png">
+<link rel="preload" href="fonts/instrument.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/quinn.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="early.js"></script>
+<link rel="modulepreload" href="kit.js"><link rel="modulepreload" href="cross.js"><link rel="modulepreload" href="scroll.js"><link rel="modulepreload" href="sky.js"><link rel="modulepreload" href="stage.js"><link rel="modulepreload" href="say.js"><link rel="modulepreload" href="fly.js"><link rel="modulepreload" href="moves.js"><link rel="modulepreload" href="plan.js"><link rel="modulepreload" href="pour.js"><link rel="modulepreload" href="gift.js"><link rel="modulepreload" href="pull.js"><link rel="modulepreload" href="call.js"><link rel="modulepreload" href="cost.js"><link rel="modulepreload" href="work.js"><link rel="modulepreload" href="pen.js"><link rel="modulepreload" href="answer.js"><link rel="modulepreload" href="duet.js">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- the pointer out of the Q: once as a cut-out that fits any box, once as a drawing -->
+    <clipPath id="cut" clipPathUnits="objectBoundingBox"><path id="cutp" d="M.00478 .02916C.00478 .01081 .03565 .00154 .05383 .01458L.97942 .67822C1.00766 .69846 .97943 .73225 .94139 .72401L.39234 .60480C.37488 .60086 .35598 .60652 .34737 .61801L.07679 .98062C.05813 1.00583 .00478 .99623 .00478 .96775L.00478 .02916Z"/></clipPath>
+    <filter id="night" color-interpolation-filters="sRGB"><feColorMatrix values=".3 .55 .15 0 0 .3 .55 .15 0 0 .3 .55 .15 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".012 .012 .012 .012 .014 .017 .023 .029 .034 .036 .052 .083 .12 .156 .182 .206 .295 .427 .567 .677 .722"/><feFuncG type="table" tableValues=".04 .04 .04 .04 .045 .061 .085 .109 .13 .14 .162 .205 .257 .307 .343 .368 .446 .563 .687 .784 .824"/><feFuncB type="table" tableValues=".171 .171 .171 .171 .189 .249 .333 .422 .494 .532 .562 .62 .69 .758 .806 .826 .856 .9 .948 .985 1"/></feComponentTransfer></filter>
+    <symbol id="p" viewBox="558 574 418 583"><path d="M560 591C560 580.3 572.9 574.9 580.5 582.5L967.4 969.4C979.2 981.2 967.4 1000.9 951.5 996.1L722 926.6C714.7 924.3 706.8 927.6 703.2 934.3L590.1 1145.7C582.3 1160.4 560 1154.8 560 1138.2L560 591Z"/></symbol>
+    <symbol id="letters" viewBox="0 -14 3518 1173.74">
+      <path d="M500 997.5C500 1006.4 492.6 1013.7 483.6 1013.2C210.5 998.4 0 778 0 500C0 212.2 225.7 -14 513 -14C800.3 -14 1026 212.2 1026 500C1026 619.1 987.3 727.7 921.7 814C915.9 821.5 904.9 822.1 898.2 815.4L777.7 694.9C772.3 689.5 771.5 681.1 775.4 674.6C805.6 624.5 823 564.7 823 500C823 318.6 686.6 176 513 176C339.4 176 203 318.6 203 500C203 671.5 324.8 808.2 484.7 822.7C493.2 823.5 500 830.5 500 839.1L500 997.5Z"/>
+      <path d="M1734 990.5C1734 1001.2 1723.7 1008.9 1713.4 1005.9L1548.7 956.8C1545.8 956 1542.7 956.8 1540.6 958.9C1504 995.7 1461.2 1014 1389.9 1014C1216.7 1014 1106 906.4 1106 688L1106 309.5C1106 298.8 1116.3 291.1 1126.6 294.1L1284.6 341.2C1291.3 343.2 1296 349.4 1296 356.5L1296 680C1296 807.4 1343.1 862 1420 862C1496.9 862 1544 809.8 1544 688L1544 309.5C1544 298.8 1554.3 291.1 1564.6 294.1L1722.6 341.2C1729.3 343.2 1734 349.4 1734 356.5L1734 990.5Z"/>
+      <path d="M1846 309.6C1846 298.8 1856.4 291.1 1866.6 294.2L2024.6 342.1C2031.4 344.1 2036 350.4 2036 357.4L2036 984C2036 992.8 2028.8 1000 2020 1000L1862 1000C1853.2 1000 1846 992.8 1846 984L1846 309.6Z"/>
+      <circle cx="1941" cy="124" r="106"/>
+      <path d="M2148 309.6C2148 298.8 2158.4 291.1 2168.6 294.2L2333.3 344.1C2336.2 345 2339.3 344.2 2341.4 342C2378.7 304.6 2422.8 286 2495.4 286C2670.2 286 2782 393.6 2782 612L2782 984C2782 992.8 2774.8 1000 2766 1000L2608 1000C2599.2 1000 2592 992.8 2592 984L2592 620C2592 492.6 2543.7 438 2465 438C2386.3 438 2338 490.2 2338 612L2338 984C2338 992.8 2330.8 1000 2322 1000L2164 1000C2155.2 1000 2148 992.8 2148 984L2148 309.6Z"/>
+      <path d="M2884 309.6C2884 298.8 2894.4 291.1 2904.6 294.2L3069.3 344.1C3072.2 345 3075.3 344.2 3077.4 342C3114.7 304.6 3158.8 286 3231.4 286C3406.2 286 3518 393.6 3518 612L3518 984C3518 992.8 3510.8 1000 3502 1000L3344 1000C3335.2 1000 3328 992.8 3328 984L3328 620C3328 492.6 3279.7 438 3201 438C3122.3 438 3074 490.2 3074 612L3074 984C3074 992.8 3066.8 1000 3058 1000L2900 1000C2891.2 1000 2884 992.8 2884 984L2884 309.6Z"/>
+    </symbol>
+    <symbol id="tick" viewBox="0 0 20 28"><path d="M3 15l5 5 9-11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">Skip to the text</a>
+<button class="skip" type="button" data-calm hidden>Stop the motion</button>
+
+<header class="bar"><div class="bar-in">
+  <a class="logo" href="#top" aria-label="Quinn, back to the top"><svg viewBox="0 -14 3518 1173.74" aria-hidden="true"><use href="#letters"/><use class="blue" href="#p" x="558" y="574" width="418" height="583"/></svg></a>
+  <nav aria-label="Main"><a href="#how">How it works</a><a href="#ask">What to ask</a><a href="#free">Pricing</a><a href="#privacy">Privacy</a><a href="#questions">Questions</a></nav>
+  <a class="btn dark" href="get.html">Get the beta</a>
+</div></header>
+<button class="hush" type="button" aria-label="Stop the example"><span>Stop</span><i></i></button>
+
+<div class="page">
+<div class="lid" aria-hidden="true"><div class="bar"><div class="bar-in"><span class="logo"><svg viewBox="0 -14 3518 1173.74" aria-hidden="true"><use href="#letters"/><use class="blue" href="#p" x="558" y="574" width="418" height="583"/></svg></span><nav><span>How it works</span><span>What to ask</span><span>Pricing</span><span>Privacy</span><span>Questions</span></nav><b class="btn dark">Get the beta</b><i class="more">Menu</i></div></div><div class="in"><p class="h1">Tell your PC <br class="n">what to do</p><p class="lead">Quinn is a voice assistant for Windows. It does the work on your screen.</p><div class="go"><b class="btn">Get the beta</b><i class="how lk">See how it works</i></div><p class="note">Free with a small AI on your PC. <br class="n">Screen tasks need a <i class="lk">paid Claude key</i>.</p></div></div>
+<main id="main">
+
+<div class="flow">
+  <section class="hero" id="top"><div class="backdrop" aria-hidden="true"><picture><source media="(min-width: 900px), (min-width: 640px) and (min-aspect-ratio: 13/20)" srcset="img/top.avif" type="image/avif"><source media="(min-width: 900px), (min-width: 640px) and (min-aspect-ratio: 13/20)" srcset="img/top.jpg"><source srcset="img/top_n.avif" type="image/avif"><img src="img/top_n.jpg" alt="" loading="lazy" width="1076" height="2330"></picture></div><div class="in">
+    <h1>Tell your PC <br class="n">what to do</h1>
+    <p class="lead">Quinn is a voice assistant for Windows. It does the work on your screen.</p>
+    <div class="go"><a class="btn" href="get.html">Get the beta</a><a class="how lk" href="#how">See how it works</a></div>
+    <p class="note">Free with a small AI on your PC. <br class="n">Screen tasks need a <a class="lk" href="#q-key">paid Claude key</a>.</p>
+  </div>
+  <div class="hall" aria-hidden="true"><div class="shot"><div class="week">
+    <div class="w-head"><b>January 2027</b><p class="heard"><em><u></u><u></u><u></u><u></u><u></u></em><q><i>“Quinn,</i> <i>move</i> <i>my</i> <i>dentist</i> <i>to</i> <i>Thursday.”</i></q></p><small>Illustration</small></div>
+    <div class="w-days"><p style="--c:0">Mon<i>11</i></p><p style="--c:1">Tue<i>12</i></p><p style="--c:2">Wed<i>13</i></p><p style="--c:3">Thu<i>14</i></p><p style="--c:4">Fri<i>15</i></p></div>
+    <div class="w-grid"><s style="--a:0">11:00</s><s style="--a:1">12:00</s><s style="--a:2">13:00</s><s style="--a:3">14:00</s><s style="--a:4">15:00</s><s style="--a:5">16:00</s><s style="--a:6">17:00</s><s style="--a:7">18:00</s><s style="--a:8">19:00</s><s style="--a:9">20:00</s><s style="--a:10">21:00</s><s style="--a:11">22:00</s><div class="w-ev" style="--c:0;--a:1.5;--n:1">Gym<i>12:30</i></div><div class="w-ev" style="--c:0;--a:3;--n:1.5">Design<i>14:00</i></div><div class="w-ev" style="--c:0;--a:6;--n:1">Groceries<i>17:00</i></div><div class="w-ev" style="--c:1;--a:1;--n:1">Budget<i>12:00</i></div><div class="w-ev" style="--c:1;--a:5.5;--n:1">Review<i>16:30</i></div><div class="w-ev" style="--c:2;--a:0;--n:1">Report<i>11:00</i></div><div class="w-ev" style="--c:2;--a:5;--n:1">Call Sam<i>16:00</i></div><div class="w-ev" style="--c:2;--a:6.5;--n:1.5">Dinner<i>17:30</i></div><div class="w-ev" style="--c:3;--a:5;--n:1">Piano<i>16:00</i></div><div class="w-ev" style="--c:4;--a:1.5;--n:1">Bike shop<i>12:30</i></div><div class="w-ev" style="--c:4;--a:5.5;--n:1">Planning<i>16:30</i></div><div class="w-ev" style="--c:0;--a:8;--n:1">Reading<i>19:00</i></div><div class="w-ev" style="--c:1;--a:8;--n:1.5">Choir<i>19:00</i></div><div class="w-ev" style="--c:2;--a:9;--n:1.5">Film<i>20:00</i></div><div class="w-ev" style="--c:3;--a:7.5;--n:1">Yoga<i>18:30</i></div><div class="w-ev" style="--c:0;--a:9.5;--n:1.5">Football<i>20:30</i></div><div class="w-ev w-was" style="--c:1;--a:3;--n:1">Dentist<i>14:00</i></div><div class="w-ev w-go" style="--c:3;--a:1;--n:1">Lunch<i>12:00</i></div><div class="w-ev w-go" style="--c:1;--a:3;--n:1">Dentist<i>14:00</i></div><svg class="w-hand" viewBox="558 574 418 583"><use href="#p" x="558" y="574" width="418" height="583"/></svg></div>
+  </div></div></div>
+</section>
+
+  <section class="say stay" id="how"><div class="in">
+    <h2 class="h">You say what <br class="n">you need</h2>
+    <button class="duet" type="button" aria-label="Hear it and watch: an example, somebody asks for a table, then Quinn asks first"><span>Hear it<span class="w"> and watch</span></span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5.800v12.400L18.500 12z"/><path d="M7.500 7.500h9v9h-9z"/></svg></i></button><p role="status"></p>
+    <p class="quote"><q><i>“Quinn,</i> <i>book</i> <i>a</i> <i>table</i> <i>for</i> <i>six</i> <br class="w"><i>on</i> <i>Friday</i> <i>at</i> <i class="nb">seven<b>”</b></i></q></p>
+    <div class="wavebox" aria-hidden="true"></div>
+  </div></section>
+
+  <section class="plan stay"><div class="in">
+    <h2 class="h q">Quinn <br class="n">asks first</h2>
+    <ol><li><span>May I fill in the booking form,</span></li><li><span>only in the app you have open,</span></li><li><span>for one dollar of AI at most?</span><em class="coin" aria-hidden="true">$1</em></li></ol>
+    <div class="deal" aria-hidden="true"><div class="d-bar"><span>Book a table <small>Illustration</small></span><svg viewBox="0 0 96 16"><path d="M2 8h12M42 2h12v12H42zM82 2l12 12M94 2 82 14"/></svg></div><div class="d-form"><p><u>Day</u><i>Wed</i><i>Thu</i><i>Fri</i><i>Sat</i><i>Sun</i></p><p><u>Time</u><i>18:30</i><i>19:00</i><i>19:30</i><i>20:00</i><i>20:30</i></p><p><u>People</u><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i></p><b><span>Book <br class="n">now</span></b></div></div>
+  </div></section>
+</div>
+
+<section class="yes" id="yes"><div class="pin">
+  <div class="in">
+    <h2><span class="h">You click</span> <a class="big" href="#work" aria-label="yes, show me how Quinn does the work">yes</a></h2>
+    <div class="rest" aria-hidden="true"><picture><source media="(min-width: 900px), (min-width: 640px) and (min-aspect-ratio: 13/20)" srcset="img/yes.avif" type="image/avif"><source media="(min-width: 900px), (min-width: 640px) and (min-aspect-ratio: 13/20)" srcset="img/yes.jpg"><source srcset="img/yes_n.avif" type="image/avif"><img src="img/yes_n.jpg" alt="" loading="lazy" width="1054" height="1202"></picture><span class="big">yes</span></div>
+    <p class="s sub">Your yes is one click on Quinn’s card. No other voice in the room can give it for you. Before that click, nothing happens on your screen.</p>
+  </div>
+</div></section>
+
+  <section class="work" id="work"><div class="pin">
+    <div class="sky" aria-hidden="true"><picture><source media="(max-aspect-ratio:11/10)" srcset="img/out_n.avif" type="image/avif"><source srcset="img/out.avif" type="image/avif"><source media="(max-aspect-ratio:11/10)" srcset="img/out_n.jpg"><img src="img/out.jpg" alt="" loading="lazy" width="2200" height="1238"></picture></div>
+    <p class="high h">Powerful AI <br>lives in <br class="n">the cloud<small>Claude, the AI made by Anthropic, thinks up here. Quinn moves the mouse and types on your PC.</small></p>
+    <div class="in job">
+      <div class="turns h"><h2>Quinn does <br class="n">the work</h2><p aria-hidden="true"><b data-t="You move,">You move,</b> <br class="n">Quinn waits</p><p aria-hidden="true">The last click <br class="n">is <b data-t="yours">yours</b></p></div>
+      <div class="turns sub"><p class="order" aria-hidden="true">“Quinn, book a table for <i data-f="2">six</i> <br class="n">on <i data-f="0">Friday</i> at <i data-f="1">seven</i>”</p><p><i class="try">Try it, move your mouse. </i>Quinn goes on when your hand is still. Esc ends the task.</p><p>Quinn is built to ask again before it sends, buys or deletes. <i class="press">Press Book&nbsp;now.</i></p></div>
+      <div class="desk">
+        <div class="pass">
+          <div class="slip" role="img" aria-label="Illustration of a booking page. Quinn’s pointer takes Friday, seven and six out of your sentence and chooses the day, the time and the number of people. Your pointer comes in, and Quinn waits. The button is left to you.">
+            <p class="slip-top"><span>Book a table</span><small>Illustration</small></p>
+            <p class="fld"><b>Day</b><i data-w><u>Wed<s>13</s></u></i><i><u>Thu<s>14</s></u></i><i data-on><u>Fri<s>15</s></u></i><i><u>Sat<s>16</s></u></i><i data-w><u>Sun<s>17</s></u></i></p>
+            <p class="fld"><b>Time</b><i data-w><u>18:30</u></i><i data-on><u>19:00</u></i><i><u>19:30</u></i><i><u>20:00</u></i><i data-w><u>20:30</u></i></p>
+            <p class="fld"><b>People</b><i data-w><u>3</u></i><i data-w><u>4</u></i><i><u>5</u></i><i data-on><u>6</u></i><i><u>7</u></i></p>
+          </div>
+          <button class="book" type="button" aria-label="Book now, in this illustration" disabled><span>Book now</span></button>
+          <div class="flood" aria-hidden="true"><b>Booked</b><p>Friday, 15 January<br>19:00, six people</p><svg viewBox="0 0 120 92"><path pathLength="1" d="M10 50l33 32L110 10"/></svg><small>Illustration</small></div>
+        </div>
+        <svg class="cur" viewBox="518 534 498 663" aria-hidden="true"><use href="#p" x="558" y="574" width="418" height="583"/></svg><svg class="cur yours" viewBox="518 534 498 663" aria-hidden="true"><use href="#p" x="558" y="574" width="418" height="583"/></svg><span class="tag" aria-hidden="true">Quinn waits</span><span class="tag you" aria-hidden="true">You</span>
+      </div>
+    </div>
+  </div></section>
+
+
+
+<section class="ask" id="ask"><div class="in">
+  <h2 class="h">What you <br class="n">can ask</h2>
+  <p class="sub">Press play to hear Quinn’s answer.</p>
+  <div class="rows"><ul>
+    <li class="on"><h3>Write a letter of interest in Word</h3><p><b>13&nbsp;seconds, 5&nbsp;cents</b> with your Claude key</p><button class="hear" type="button" data-say="letter" aria-label="Hear Quinn’s answer to the letter: Done. A letter with five sections appears."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5.800v12.400L18.500 12z"/><path d="M7.500 7.500h9v9h-9z"/></svg></button></li>
+    <li><h3>Write a packing list in Notes</h3><p><b>5&nbsp;seconds, 2&nbsp;cents</b> with your Claude key</p><button class="hear" type="button" data-say="list" aria-label="Hear Quinn’s answer to the packing list: Done. The list shows toothbrush, charger and passport."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5.800v12.400L18.500 12z"/><path d="M7.500 7.500h9v9h-9z"/></svg></button></li>
+    <li><h3>Look up two heights and make a slide</h3><p><b>24&nbsp;seconds, 12&nbsp;cents</b> with your Claude key</p><button class="hear" type="button" data-say="heights" aria-label="Hear Quinn’s answer to the slide: Done. The slide shows Eiffel Tower 330 metres and Mount Kilimanjaro 5,895 metres."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5.800v12.400L18.500 12z"/><path d="M7.500 7.500h9v9h-9z"/></svg></button></li>
+    <li><h3>How do I boil an egg?</h3><p><b>Free</b> without a key</p><button class="hear" type="button" data-say="egg" aria-label="Hear Quinn’s answer: Place the egg in boiling water for about 10 minutes. Then take it out and cool it quickly with ice water."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5.800v12.400L18.500 12z"/><path d="M7.500 7.500h9v9h-9z"/></svg></button></li>
+    <li><h3>Set a timer for ten minutes</h3><p><b>Free</b> without a key</p><button class="hear" type="button" data-say="timer" aria-label="Hear Quinn’s answer: Timer 1 set for 10 minutes."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5.800v12.400L18.500 12z"/><path d="M7.500 7.500h9v9h-9z"/></svg></button></li>
+  </ul><p class="tests">These are the real results of our tests, on a simulated desktop. A real PC can be slower. After a task Quinn also says what it sees and what it cost.</p></div>
+</div></section>
+
+<section class="gift stay" id="free"><div class="in">
+  <div class="zero"><h2 class="h"><span class="gratis" translate="no">Free</span> <span class="mine">on your PC</span></h2>
+  <p class="nokey">Timers, reminders and questions, without a key. The small AI on your PC is often wrong.</p></div>
+  <p class="own"><b>Screen tasks cost cents in our tests</b><i class="w0">,</i> <span>with your own <a class="lk" href="#q-key">Claude key</a> and $5 of credit</span></p>
+  <ul class="cost"><li><p>a packing list</p><b>2¢</b><s></s></li><li><p>a letter in Word</p><b>5¢</b><s></s></li><li><p>a slide with two facts</p><b>12¢</b><s></s></li><li class="most"><div><p>Quinn stops a normal task at</p><b>$1</b></div><div class="over1" aria-hidden="true"><p>Quinn stops a normal task at</p></div><b class="tally" aria-hidden="true">$1</b></li></ul>
+</div></section>
+
+<section class="leave stay" id="privacy"><div class="in">
+  <div class="over">
+    <h2 class="h">What leaves your PC</h2>
+    <ul><li><b role="heading" aria-level="3">Your words</b><p>and what Quinn remembers, to Anthropic, only with a key</p></li><li><b role="heading" aria-level="3">Your screen</b><p>all of it, to Anthropic, only in a screen task</p></li><li><b role="heading" aria-level="3">Your searches</b><p>to Wikipedia, or to Google in a screen task</p></li></ul>
+  </div>
+  <div class="below">
+    <h2 class="h">Your voice stays</h2>
+    <p>it becomes text on&nbsp;your&nbsp;PC, and the microphone is&nbsp;on until&nbsp;you&nbsp;mute&nbsp;it</p>
+  </div>
+</div></section>
+
+<section class="test stay" id="results"><div class="in">
+  <h2 class="h q">Are you talking to me?</h2>
+  <div class="talks">
+    <p class="talk0"><b>Dinner is <br class="n">at eight.</b> <span>No name. Nothing happens.</span></p>
+    <p class="talk1"><b>Quinn <br class="n">reminded me.</b> <span>About Quinn. It keeps quiet.</span></p>
+    <p class="talk2"><b>What time <br class="n">is it, <i>Quinn?</i></b> <span>To Quinn. It answers.</span></p>
+  </div>
+  <p class="oclock"><span>10</span><i>:</i><span>52</span></p>
+</div></section>
+
+<section class="faq" id="questions"><div class="in">
+  <div class="guide"><h2 class="h">Questions</h2><nav aria-label="Questions by topic"><a href="#q-control">Control</a><a href="#q-limits">Limits</a><a href="#q-data">Privacy</a><a href="#q-cost">Cost</a></nav></div>
+  <ul>
+    <li id="q-control"><b class="part">Control</b><details open><summary><h3>How do I stop it?</h3></summary><p><b>Press Esc or say “Quinn, stop”.</b> If you only touch the mouse, Quinn waits and then goes on. You try both in a safety check. Until it passes, Quinn does not use your screen.</p></details></li>
+    <li><details><summary><h3>What do I still do myself?</h3></summary><p><b>Passwords, payment details and one-time codes.</b> When a task needs one, Quinn stops and hands over to you.</p></details></li>
+    <li><details><summary><h3>Can I undo what it did?</h3></summary><p><b>Press Ctrl+Z in the app, as after your own typing.</b> It can take several presses. What was sent, bought or deleted for good cannot be undone.</p></details></li>
+    <li><details><summary><h3>How do I talk to it?</h3></summary><p><b>Say its name and then what you want, in English for now.</b> You see Quinn as a small owl on your screen. On headphones you can also talk over it while it answers. With loudspeakers it can miss quiet voices.</p></details></li>
+    <li id="q-limits"><b class="part">Limits</b><details><summary><h3>Can it be wrong?</h3></summary><p><b>Yes.</b> The small AI on your PC is often wrong, and Claude makes mistakes too. Quinn can also miss that a button sends, buys or deletes, for example when it has only a picture on it. Check anything important.</p></details></li>
+    <li><details><summary><h3>Can a web page trick it?</h3></summary><p><b>It is possible, so keep an eye on it.</b> In one of our tests a page told Quinn to email the user’s files, and Quinn did not do it. It is also built to ask again before it sends anything.</p></details></li>
+    <li><details><summary><h3>Which apps can it use?</h3></summary><p><b>Only the apps and websites named on the card you approve.</b> It asks before it uses another one. When a task needs a web search, it also opens pages from the results. In your own browser you are signed in to your websites, so Quinn can act as you there. The card says so.</p></details></li>
+    <li><details><summary><h3>How did you test it?</h3></summary><p><b>So far on one PC and on a simulated desktop.</b> The three tasks with a price ran on the simulated one on 23&nbsp;December 2026, in slightly longer words, with Claude Opus&nbsp;5.5, the model Quinn uses. A test with many real voices is still to come.</p></details></li>
+    <li><details><summary><h3>Will it run on my PC?</h3></summary><p><b>It should, on Windows&nbsp;10 and&nbsp;11, 64-bit, with 8&nbsp;GB of memory and about 5&nbsp;GB of free space.</b> So far we have run it on one PC. Some Windows&nbsp;11 PCs have Smart App Control switched on. They block Quinn completely, because the file is not signed yet. A work or school PC can block it too. <a href="get.html#need">How to check yours</a></p></details></li>
+    <li id="q-data"><b class="part">Privacy</b><details><summary><h3>Who gets my data?</h3></summary><p><b>Without a key, Anthropic gets nothing.</b></p><dl><div><dt>With a key</dt><dd>It gets your words, the recent talk and what Quinn saved about you.</dd></div><div><dt>In a screen task</dt><dd>It also gets pictures of your whole screen, its text and the titles of your windows. Quinn blacks out the bank, password and terminal windows it recognizes.</dd></div><div><dt>For how long</dt><dd>By <a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data" rel="noopener">Anthropic’s data rules</a> all this is deleted within 30&nbsp;days, or later if something seems to break its usage policy. By default it is not used to train AI.</dd></div><div><dt>Searches</dt><dd>“Quinn, research whales” looks on Wikipedia, also without a key. A screen task searches with Google.</dd></div><div><dt>Quinn’s maker</dt><dd>Gets nothing. There is no account, and Quinn sends no usage data or error reports.</dd></div></dl></details></li>
+    <li><details><summary><h3>What does Quinn keep on my PC?</h3></summary><p><b>Your timers, what you told it to remember, a log of your talk and its tasks, and your Claude key.</b> When you say “Quinn, you missed me”, it also keeps a short recording of what it missed. When you choose “Calibrate my voice”, it keeps those recordings too. Say “Quinn, forget everything” and all of this goes, except the key and the recordings from “Calibrate my voice”.</p></details></li>
+    <li><details><summary><h3>Is the microphone always on?</h3></summary><p><b>Yes, until you say “Quinn, mute”.</b> To switch it on again, point at the owl on your screen and click its microphone. Your speech becomes text on your PC, and no sound leaves it. Quinn reacts to its name. While it answers and for ten seconds after, you can go on without the name. Other talk is not sent and not kept. Only when it sounds like a request does Quinn ask “Was that for me?” and keep that sentence.</p></details></li>
+    <li id="q-cost"><b class="part">Cost</b><details><summary><h3>What is a Claude key?</h3></summary><p id="q-key"><b>A code from your own account at Anthropic, the company that makes Claude.</b> With it, Claude answers you, and Quinn can work on your screen and make slides. You pay Anthropic for each answer from Claude and for each screen task. To get one, make an account at <a href="https://platform.claude.com" rel="noopener">platform.claude.com</a>, add some credit and create the key there. The smallest purchase is $5. It lasts one year and is not refunded. The Claude plans Max, Ultra and Team include some credit each month, but a screen task still needs a key. Quinn’s setup asks for it, and you can also add it later.</p></details></li>
+    <li><details><summary><h3>What if a task gets expensive?</h3></summary><p><b>Quinn stops it at one dollar and tells you.</b> Drawings and games may cost up to two. That is Quinn’s own limit. You pay Anthropic only for what was used.</p></details></li>
+  </ul>
+</div></section>
+
+<section class="dawn stay" id="get"><div class="sky" aria-hidden="true"><picture><source media="(max-aspect-ratio:11/10)" srcset="img/out_n.avif" type="image/avif"><source srcset="img/out.avif" type="image/avif"><source media="(max-aspect-ratio:11/10)" srcset="img/out_n.jpg"><img src="img/out.jpg" alt="" loading="lazy" width="2200" height="1238"></picture></div><div class="in">
+  <h2 class="h">Put Quinn <br>on your PC</h2>
+  <div class="need"><a class="btn" href="get.html">Get the beta</a><p>Early beta for Windows&nbsp;10 and&nbsp;11, 1.6 GB. <br class="n">Not signed yet: Windows warns you, and some PCs block it.</p></div>
+</div></section>
+</main>
+
+<footer class="end stay"><div class="in">
+  <div class="last">
+    <nav class="links" aria-label="Footer"><a href="get.html">Get the beta</a><a href="get.html#check">Check your download</a><a href="get.html#remove">Remove Quinn</a><button type="button" data-calm hidden>Stop the motion</button></nav>
+    <p class="fine"><span>Independent, not made by Anthropic.</span> <span>The calendar, the booking form and the talk about the table are illustrations. The letter, the packing list and the slide are redrawn from our tests. Both voices are made by a computer.</span><span>Quinn, 2026</span></p>
+  </div>
+  <div class="name"><svg viewBox="0 -14 3518 1173.74" role="img" aria-label="Quinn"><use href="#letters"/></svg><div class="rest" aria-hidden="true"><picture><source srcset="img/hero_s.avif" type="image/avif"><img src="img/hero_s.jpg" alt="" loading="lazy" width="784" height="892"></picture></div></div>
+</div></footer>
+</div>
+</body>
+</html>
