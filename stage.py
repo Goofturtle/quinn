@@ -103,6 +103,23 @@ def record(name, rate=30):
 
 
 say("source", SRC)
+SAMPLES = []  # what each look compared: [time, same?, where it differed] and [time, "busy", the busy pointer]
+import quinn.desktop as D  # noqa: E402
+if hasattr(D, "_same_picture") and hasattr(WindowsLoopDesktop, "_app_starting"):
+    same_0, busy_0 = D._same_picture, WindowsLoopDesktop._app_starting
+
+    def same_1(a, b):
+        got = same_0(a, b); box = None
+        if not got:
+            try:
+                from PIL import ImageChops
+                if a[0].size == b[0].size: box = ImageChops.difference(a[0].convert("RGB"), b[0].convert("RGB")).getbbox()
+            except Exception as error: box = repr(error)[:80]
+        SAMPLES.append([now(), bool(got), box, b[2]]); return got
+
+    def busy_1():
+        got = busy_0(); SAMPLES.append([now(), "busy", bool(got)]); return got
+    D._same_picture, WindowsLoopDesktop._app_starting = same_1, staticmethod(busy_1)
 relay, eye, apps = Relay(line), Eye(), StartApps(); eye.start()
 names = apps.names(); say(len(names), "apps:", ", ".join(names)[:600])
 results = []
@@ -181,9 +198,13 @@ def work(shop=None):
         session = ComputerUseSession(scope, brain, desktop, approve=approve, cancel_event=cancel, clock=relay.clock,
                                      on_progress=lambda r: (steps.append([now(), r["step"], r["doing"]]), scene and scene.step(r["doing"])))
         session.settle = True
+        if hasattr(session, "steer"):  # he may change the task while it works
+            from quinn.steer import Box
+            session.box = Box()
         film = record(name, job.get("fps", 30))
         if scene: scene.opening(scope, getattr(brain, "label", "") or "Claude"); scene.go(); scene.interrupt(session, relay.clock)
         read = (job["scene"].get("yes_after", 1.1) + job["scene"].get("yes", ["", 0.45])[1]) if scene else job.get("card", 1.5)  # seconds the card is on screen
+        SAMPLES.clear()
         cut0, began, clock0 = len(relay.cuts), now(), relay.clock()
         if ahead_ms / 1000 > read: time.sleep(ahead_ms / 1000 - read)  # the answer would not have been there yet at his yes
         row = {"name": name, "goal": job["goal"], "apps": scope.apps, "sites": scope.sites, "ahead_ms": ahead_ms, "card_s": read, "began": began, "film_from": film[1] if film else None}
@@ -197,7 +218,7 @@ def work(shop=None):
                        check_stops=result.check_stops, actions=[str(a)[:160] for a in result.actions][:160])
         except Exception as error:
             row.update(status="crash", message=repr(error)[:400]); say(traceback.format_exc())
-        row.update(ended=now(), quinn_seconds=round(relay.clock() - clock0, 2), cuts=relay.cuts[cut0:], cards=cards, doing=steps)
+        row.update(ended=now(), quinn_seconds=round(relay.clock() - clock0, 2), cuts=relay.cuts[cut0:], cards=cards, doing=steps, samples=[list(s) for s in SAMPLES])
         if scene:
             scene.close(row["status"], job["scene"].get("last") or ("Done. " + row.get("evidence", "") if row["status"] == "done" else row.get("message", ""))[:240])
             row["said"] = scene.rows
