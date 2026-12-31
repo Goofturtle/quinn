@@ -187,8 +187,8 @@ def work(shop=None):
         name = relay.task = job["name"]
         if job.get("probe"): probe_apps(job["probe"]); continue
         if job.get("typetest"):
-            from typetest import run as type_test
-            type_test(OUT, say); continue
+            import typetest
+            getattr(typetest, job["typetest"])(OUT, say); continue
         if job.get("facts"):
             from typetest import facts
             facts(OUT, say, apps, WindowsLoopDesktop(CaptureLease(lambda on, label: True), start_apps=apps)); continue

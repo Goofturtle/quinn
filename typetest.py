@@ -189,3 +189,32 @@ def facts(out, say, apps, desk):
         for _ in range(3): rows.append(["letter", moves(lambda: key(0x41), 0.8)])
         return rows
     for name, work in (("paint", paint), ("edge", edge), ("settings", settings), ("explorer", explorer), ("notepad", notepad)): part(name, work)
+
+
+def second(out, say):
+    """The first test's 'at once' lines left Notepad busy, which spoiled the lines after them. Here each way has a quiet start."""
+    from quinn.hand import key_gap
+    from pywinauto.controls.uiawrapper import UIAWrapper
+    from pywinauto.uia_defines import IUIA
+    from pywinauto.uia_element_info import UIAElementInfo
+    keys = lambda factor: lambda t: slow(t, lambda ch, h=layout(): real(ch, h), key_gap, factor)
+    packets = lambda factor: lambda t: slow(t, packet, key_gap, factor)
+    ways = {"packet 10": packets(1.0), "real 10": keys(1.0), "packet 20": packets(1.9), "real 6": keys(0.55), "real 20": keys(1.9)}
+    subprocess.run(["taskkill", "/f", "/im", "notepad.exe"], capture_output=True); subprocess.Popen(["notepad.exe"]); time.sleep(7)
+    rows = []
+    for turn in range(12):
+        for name, way in ways.items():
+            time.sleep(1.0)
+            for text in TEXTS:
+                send([(0x11, 0x1D, 0), (0x41, 0x1E, 0), (0x41, 0x1E, 2), (0x11, 0x1D, 2)]); time.sleep(0.05)
+                send([(0x2E, 0x53, 1), (0x2E, 0x53, 1 | 2)]); time.sleep(0.2)
+                began = time.perf_counter(); way(text); took = time.perf_counter() - began; got, until = "", time.perf_counter() + 1.5
+                while time.perf_counter() < until and got != text:  # how long until the box holds it
+                    try: got = str(UIAWrapper(UIAElementInfo(IUIA().iuia.GetFocusedElement())).iface_text.DocumentRange.GetText(5000)).replace("\r", "").rstrip("\n")
+                    except Exception as error: got = repr(error)[:80]
+                    time.sleep(0.02)
+                rows.append({"way": name, "turn": turn, "text": text, "got": got, "ok": got == text, "ms": round(took * 1000), "held_ms": round((time.perf_counter() - began - took) * 1000)})
+    (out / "typetest2.json").write_text(json.dumps(rows, ensure_ascii=False, indent=0), "utf-8")
+    for name in ways:
+        mine = [r for r in rows if r["way"] == name]; late = sorted(r["held_ms"] for r in mine if r["ok"])
+        say(name, sum(r["ok"] for r in mine), "of", len(mine), "whole;", round(sum(r["ms"] for r in mine) / sum(len(r["text"]) for r in mine), 1), "ms a letter; there after", late[len(late) // 2] if late else None, late[-1] if late else None, [r["got"][:60] for r in mine if not r["ok"]][:4])
