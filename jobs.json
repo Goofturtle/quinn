@@ -1,31 +1,5 @@
 [
- {
-  "name": "house",
-  "goal": "Open Paint and draw a simple house with a red roof, a brown door and a yellow sun.",
-  "fps": 60
- },
- {
-  "name": "note",
-  "goal": "Open Notepad and write a short shopping list: milk, eggs, bread and apples."
- },
- {
-  "name": "calc",
-  "goal": "Open Calculator and work out 128 times 46."
- },
- {
-  "name": "robot",
-  "goal": "Open Paint and draw a friendly robot with a square head, two round eyes, a smile, a body, two arms and two legs, and colour it."
- },
- {
-  "name": "web-note",
-  "goal": "Look up how tall the CN Tower is and write it in Notepad."
- },
- {
-  "name": "fix-note",
-  "goal": "In the Notepad window that is open, change Friday to Monday and blue to red.",
-  "file": [
-   "Team note.txt",
-   "Hi all,\nthe meeting moved to Friday at 3 pm. Please bring the blue folder.\nSee you there!"
-  ]
- }
+ {"name": "scene-house", "goal": "Open Paint and draw a little house with a red roof and a yellow sun.", "fps": 60,
+  "scene": {"ask": ["Quinn, draw a little house with a red roof and a yellow sun.", 3.2], "card_after": 0.9, "card": "Draw a little house in Paint?", "yes_after": 1.2, "yes": ["Yes.", 0.45],
+            "later": [{"at_step": 6, "words": ["How tall is a real house, usually?", 1.8], "decide_ms": 900, "answer": ["A two-storey house is usually about 8 metres tall.", 3.2]}]}}
 ]
