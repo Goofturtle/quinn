@@ -1,0 +1,40 @@
+name: Real apps, long
+on: { push: { branches: [stage-long] } }
+permissions: { contents: write }
+jobs:
+  stage:
+    runs-on: windows-2025  # not windows-11-arm: some of the programs need x86-64 Linux in WSL2, and the ARM runners cannot start a virtual machine
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Make the PC ready
+        shell: powershell
+        run: |
+          ./prepare.ps1
+          Remove-Item 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wsl.exe' -Recurse -Force -ErrorAction SilentlyContinue  # needed here
+          Get-Process ServerManager -ErrorAction SilentlyContinue | Stop-Process -Force
+          $size = { [System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Size.ToString() }
+          $now = powershell -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms; $size" ; "screen: $now"
+          if ($now -notmatch '1920.*1080') { Set-DisplayResolution -Width 1920 -Height 1080 -Force; Start-Sleep 3
+            $now = powershell -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms; $size"; "screen: $now"
+            if ($now -notmatch '1920.*1080') { throw "the screen is not 1920x1080" } }
+      - name: Get Quinn and a recorder
+        shell: pwsh
+        run: |
+          $t = Get-Content target.json | ConvertFrom-Json
+          curl.exe -sL --fail --retry 3 -o Quinn-Beta-Setup.exe $t.url
+          if ((Get-FileHash Quinn-Beta-Setup.exe).Hash -ne $t.sha256) { throw "wrong hash" }
+          $w = Measure-Command { $p = Start-Process .\Quinn-Beta-Setup.exe '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LOG=install.log' -Wait -PassThru; $script:code = $p.ExitCode }
+          "installer: exit $code after $([int]$w.TotalSeconds) s"; if ($code -ne 0) { Get-Content install.log -Tail 30; throw "install failed" }
+          curl.exe -sL --fail --retry 3 -o ff.zip "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip"
+          Expand-Archive ff.zip ff; $f = (Get-ChildItem ff -Recurse -Filter ffmpeg.exe).FullName; "STAGE_FFMPEG=$f" >> $env:GITHUB_ENV; $f
+          python -m pip install -q flask==3.1.1 "pydantic>=2.12"
+      - name: Quinn at work
+        shell: pwsh
+        env: { REMOTE: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" }
+        run: python -X utf8 boot.py "$env:LOCALAPPDATA\Programs\Quinn" $env:REMOTE $env:GITHUB_RUN_ID
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: out, path: sealed, retention-days: 3 }
