@@ -61,5 +61,13 @@
  {
   "name": "web-note",
   "goal": "Look up how tall the CN Tower is and write it in Notepad."
+ },
+ {
+  "name": "house",
+  "goal": "Open Paint and draw a simple house with a red roof, a brown door and a yellow sun."
+ },
+ {
+  "name": "robot",
+  "goal": "Open Paint and draw a friendly robot with a square head, two round eyes, a smile, a body, two arms and two legs, and colour it."
  }
 ]

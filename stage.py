@@ -45,19 +45,35 @@ class Relay:
 
     def __init__(self, line):
         self.line, self.n, self.cuts, self._lost, self._since, self.task, self.calls = line, 0, [], 0.0, None, "", []
+        self._book, self._turn, self._owner, self._began = threading.Lock(), threading.Lock(), None, 0.0
 
     def clock(self):
-        return (self._since if self._since is not None else time.monotonic()) - self._lost
+        with self._book: return (self._since if self._since is not None else time.monotonic()) - self._lost
+
+    def _carry(self, n):
+        """The clock stands still from here for request n; None: it runs on. Only the newest request holds it."""
+        with self._book:
+            at = time.monotonic()
+            if self._since is not None: self._lost += at - self._since; self.cuts.append([self._began, now()])
+            self._since, self._owner, self._began = (at if n else None), n, now()
 
     def stream(self, payload, *, timeout=90, cancel_event=None, **_):
-        self.n += 1
-        began, self._since = now(), time.monotonic()
-        try:
-            self.line.send({"n": self.n, "task": self.task, "payload": payload})
-            got = self.line.receive(timeout=400)
-        finally:
-            self._lost += time.monotonic() - self._since; self._since = None
-            self.cuts.append([began, now()])
+        self.n += 1; n, back = self.n, []
+        self._carry(n)
+
+        def exchange():  # a request he cut short still gets its answer over the line: the next one waits for that
+            try:
+                with self._turn:
+                    self.line.send({"n": n, "task": self.task, "payload": payload}); got = self.line.receive(timeout=400)
+                back.append(got if got.get("n") == n else {"events": [], "ms": 0, "error": f"answer {got.get('n')} to request {n}"})
+            except Exception as error: back.append({"events": [], "ms": 0, "error": repr(error)[:200]})
+        threading.Thread(target=exchange, daemon=True).start()
+        while not back:
+            if cancel_event is not None and cancel_event.is_set(): break
+            time.sleep(0.005)
+        if self._owner == n: self._carry(None)
+        if not back: raise ModelCancelled("cancelled")
+        got = back[0]
         self.calls.append({"asked": now(), "ms": got["ms"], "events": len(got["events"])})
         start = time.perf_counter()
         for ms, event in got["events"]:
