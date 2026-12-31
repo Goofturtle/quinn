@@ -1,10 +1,31 @@
 [
- {"name": "web-note", "goal": "Look up how tall the CN Tower is and write it in Notepad."},
- {"name": "folder", "goal": "Make a new folder on the desktop called Trip plans.", "close": ["notepad", "chrome", "msedge"]},
- {"name": "winver", "goal": "Open Settings and tell me which version of Windows this PC has."},
- {"name": "timer", "goal": "Open the Clock app and start a 5 minute timer.", "close": ["SystemSettings", "notepad"]},
- {"name": "edge", "goal": "Open Microsoft Edge, go to example.com and tell me the headline on the page.", "close": ["Time"]},
- {"name": "fix-note", "goal": "In the Notepad window that is open, change Friday to Monday and blue to red.", "file": ["Team note.txt", "Hi all,\nthe meeting moved to Friday at 3 pm. Please bring the blue folder.\nSee you there!"]},
- {"name": "robot", "goal": "Open Paint and draw a friendly robot with a square head, two round eyes, a smile, a body, two arms and two legs, and colour it."},
- {"name": "calc-note", "goal": "Work out 15 percent of 86 in Calculator and write the result in Notepad.", "close": ["mspaint", "notepad"]}
+ {
+  "name": "house",
+  "goal": "Open Paint and draw a simple house with a red roof, a brown door and a yellow sun.",
+  "fps": 60
+ },
+ {
+  "name": "note",
+  "goal": "Open Notepad and write a short shopping list: milk, eggs, bread and apples."
+ },
+ {
+  "name": "calc",
+  "goal": "Open Calculator and work out 128 times 46."
+ },
+ {
+  "name": "robot",
+  "goal": "Open Paint and draw a friendly robot with a square head, two round eyes, a smile, a body, two arms and two legs, and colour it."
+ },
+ {
+  "name": "web-note",
+  "goal": "Look up how tall the CN Tower is and write it in Notepad."
+ },
+ {
+  "name": "fix-note",
+  "goal": "In the Notepad window that is open, change Friday to Monday and blue to red.",
+  "file": [
+   "Team note.txt",
+   "Hi all,\nthe meeting moved to Friday at 3 pm. Please bring the blue folder.\nSee you there!"
+  ]
+ }
 ]

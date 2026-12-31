@@ -2,13 +2,23 @@
 The one thing that is not local is the reply of the AI model: it comes over link.py from the PC that holds the key, and
 is played back at the pace at which Claude really sent it. The time the relay itself takes is kept apart ("cut").
 stage.py QUINN_FOLDER OUT_FOLDER RUN REMOTE JOBS.json"""
-import ctypes, json, os, re, subprocess, sys, threading, time, traceback
+import base64, ctypes, json, os, re, subprocess, sys, threading, time, traceback
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 APP, OUT, RUN, REMOTE = Path(sys.argv[1]), Path(sys.argv[2]).resolve(), sys.argv[3], sys.argv[4]
 JOBS = json.loads(Path(sys.argv[5]).read_text("utf-8"))
 OUT.mkdir(parents=True, exist_ok=True)
 sys.path[:0] = [str(HERE), str(APP)]
+from link import Line  # noqa: E402
+
+line = Line(OUT.parent / "line", REMOTE, RUN, "vm", "pc"); line.hello(first=True, timeout=1200)
+if json.loads((HERE / "target.json").read_text("utf-8")).get("pack"):  # a newer Quinn than the installed one: it comes sealed
+    got = line.receive(timeout=400)
+    for name, data in got["files"].items():
+        path = (APP / name).resolve()
+        if APP.resolve() not in path.parents: raise SystemExit("a file outside Quinn's folder")
+        path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(base64.b64decode(data))
+    print("newer Quinn:", got["name"], len(got["files"]), "files", flush=True)
 os.chdir(APP)
 from quinn_start import use_source  # noqa: E402
 SRC = use_source(APP)
@@ -18,7 +28,6 @@ from quinn.desktop import CaptureLease, WindowsLoopDesktop  # noqa: E402
 from quinn.apps import StartApps  # noqa: E402
 from quinn.models import ModelError, ModelCancelled  # noqa: E402
 from PIL import ImageGrab  # noqa: E402
-from link import Line  # noqa: E402
 
 T0 = time.perf_counter()
 now = lambda: round(time.perf_counter() - T0, 4)
@@ -76,18 +85,16 @@ class Eye(threading.Thread):
             time.sleep(0.004)
 
 
-def record(name):
+def record(name, rate=30):
     """ffmpeg on the whole screen; the pointer is left out and drawn later from Eye's rows."""
     tool = os.environ.get("STAGE_FFMPEG")
     if not tool: return None
-    rate = os.environ.get("STAGE_FPS", "30")
-    p = subprocess.Popen([tool, "-hide_banner", "-loglevel", "error", "-y", "-f", "gdigrab", "-framerate", rate, "-draw_mouse", "0", "-i", "desktop",
+    p = subprocess.Popen([tool, "-hide_banner", "-loglevel", "error", "-y", "-f", "gdigrab", "-framerate", str(rate), "-draw_mouse", "0", "-i", "desktop",
                           "-c:v", "libx264", "-preset", "ultrafast", "-qp", "12", "-pix_fmt", "yuv444p", str(OUT / f"{name}.mkv")], stdin=subprocess.PIPE)
     return p, now()
 
 
-line = Line(OUT.parent / "line", REMOTE, RUN, "vm", "pc")
-say("source", SRC); line.hello(first=True, timeout=1200); say("connected")
+say("source", SRC)
 relay, eye, apps = Relay(line), Eye(), StartApps(); eye.start()
 names = apps.names(); say(len(names), "apps:", ", ".join(names)[:600])
 results = []
@@ -113,7 +120,7 @@ for job in JOBS:
     session = ComputerUseSession(scope, brain, desktop, approve=approve, cancel_event=cancel, clock=relay.clock,
                                  on_progress=lambda r: steps.append([now(), r["step"], r["doing"]]))
     session.settle = True
-    film, cut0, began, clock0 = record(name), len(relay.cuts), now(), relay.clock()
+    film, cut0, began, clock0 = record(name, job.get("fps", 30)), len(relay.cuts), now(), relay.clock()
     row = {"name": name, "goal": job["goal"], "apps": scope.apps, "sites": scope.sites, "began": began, "film_from": film[1] if film else None}
     try:
         with desktop.lease.allow("stage"):

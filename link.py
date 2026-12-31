@@ -1,8 +1,8 @@
 """A private line between the owner's PC and a clean Windows PC on GitHub, over two refs of the public repository.
 
 Everything is sealed with a key both ends agree on afresh for each run (Diffie-Hellman, RFC 3526 group 14), so the
-public repository only ever holds noise. No Claude key, and none of Quinn's files, goes through here: the cloud PC
-sends one request for a reply, this PC sends the reply's events back."""
+public repository only ever holds noise. No Claude key goes through here: the cloud PC sends one request for a reply,
+this PC sends the reply's events back, and before that, if asked, a newer build of the installed app."""
 import gzip, hashlib, hmac, json, os, secrets, subprocess, time
 from pathlib import Path
 
