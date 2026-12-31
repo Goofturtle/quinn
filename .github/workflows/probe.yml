@@ -5,13 +5,19 @@ jobs:
   look:
     strategy:
       fail-fast: false
-      matrix: { os: [windows-2025, windows-11-arm] }
+      matrix: { os: [windows-11-arm] }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - shell: powershell
-        run: ./probe.ps1
+        run: ./prepare.ps1
+      - shell: pwsh
+        run: |
+          curl.exe -sL --fail --retry 3 -o ff.zip "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-winarm64-gpl.zip"
+          Expand-Archive ff.zip ff; $f = (Get-ChildItem ff -Recurse -Filter ffmpeg.exe).FullName
+          python -m pip install -q psutil 2>&1 | Select-Object -Last 1
+          python -X utf8 recbench.py $f
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "look-${{ matrix.os }}", path: out, retention-days: 1 }
