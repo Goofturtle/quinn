@@ -223,6 +223,10 @@ def comes_free(session, seconds):
 
 
 def work(shop=None):
+    try:  # the app loads these while its card is up (ready.py), so the first job does not pay for them
+        from quinn.ready import warm
+        warm()
+    except ImportError: pass
     for exe in ("wsl.exe", "SystemPropertiesPerformance.exe"): subprocess.run(["taskkill", "/f", "/im", exe], capture_output=True)
     for job in JOBS:
         name = relay.task = job["name"]
@@ -235,11 +239,12 @@ def work(shop=None):
             facts(OUT, say, apps, WindowsLoopDesktop(CaptureLease(lambda on, label: True), start_apps=apps), job["facts"] if isinstance(job["facts"], list) else ()); continue
         for exe in job.get("close", ["mspaint", "notepad", "win32calc", "CalculatorApp", "chrome", "msedge", "firefox"]):
             subprocess.run(["taskkill", "/f", "/im", exe + ".exe"], capture_output=True)
+        if job.get("setup"): subprocess.run(["powershell", "-NoProfile", "-Command", job["setup"]], capture_output=True, timeout=60)
         if job.get("start"): os.startfile(job["start"]); time.sleep(4)
         if job.get("page"):  # the practice page, open in the browser before he asks
             if not PAGE.get("up"): serve(); PAGE["up"] = True
             PAGE.update(free=None, asked=0, at=None)
-            os.startfile("msedge.exe", arguments="--new-window --start-maximized --no-first-run http://riverside-pool.localhost/"); time.sleep(8)
+            os.startfile("msedge.exe", arguments="--new-window --start-maximized --no-first-run http://riverside-pool.localhost/" + (job["page"] if isinstance(job["page"], str) else "")); time.sleep(8)
         if job.get("file"):  # a text file of the person's, already open
             note = Path.home() / "Documents" / job["file"][0]; note.write_text(job["file"][1], "utf-8"); os.startfile(note); time.sleep(5)
         subprocess.run(["taskkill", "/f", "/fi", "WINDOWTITLE eq C:\\Windows\\system32\\wsl.exe*"], capture_output=True)
@@ -272,7 +277,9 @@ def work(shop=None):
 
         def approve(summary, lines, job=job):
             yes = bool(job.get("allow") and re.search(job["allow"], summary + " " + " ".join(lines), re.I))
-            cards.append({"at": now(), "summary": summary, "yes": yes}); return yes
+            cards.append({"at": now(), "summary": summary, "lines": list(lines), "yes": yes})
+            if scene: scene.asks(summary, lines, yes)
+            return yes
         session = ComputerUseSession(scope, brain, desktop, approve=approve, cancel_event=cancel, clock=relay.clock,
                                      on_progress=lambda r: (steps.append([now(), r["step"], r["doing"]]), scene and scene.step(r["doing"])))
         session.settle = True

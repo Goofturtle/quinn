@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Sign up, Riverside Pool</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{font:19px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:#0f2233;background:#fff}
+  main{width:min(760px,92vw);margin:0 auto;padding:44px 0 60px}
+  .where{font-weight:600;color:#3f5a70}
+  h1{font:700 54px/1.08 "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-.03em;margin:8px 0 30px}
+  form{display:grid;grid-template-columns:1fr 1fr;gap:22px 24px}
+  label,fieldset{display:block;font-weight:600;font-size:17px;border:0;padding:0}
+  .wide{grid-column:1/-1}
+  input[type=text],select{display:block;width:100%;margin-top:7px;font:inherit;font-weight:400;font-size:19px;padding:13px 15px 14px;border:2px solid #b9c7d3;border-radius:12px;background:#fff;color:inherit}
+  input:focus,select:focus{outline:0;border-color:#0b7a4b}
+  .choice{display:flex;gap:28px;margin-top:9px;font-weight:400}
+  .choice label,.tick{display:flex;align-items:center;gap:10px;font-weight:400;font-size:19px}
+  input[type=radio],input[type=checkbox]{width:22px;height:22px;accent-color:#0b7a4b}
+  button{font:650 23px/1.2 "Segoe UI Variable Text","Segoe UI",sans-serif;padding:20px 0 21px;border:0;border-radius:16px;background:#0b7a4b;color:#fff;cursor:pointer}
+  .small{font-size:15px;color:#5c7285;margin-top:18px}
+  #done{display:none;font-size:24px;line-height:1.5}
+</style>
+<main>
+  <p class="where">Riverside Pool</p>
+  <h1>Sign up for a course</h1>
+  <form id="f">
+    <label>First name<input type="text" id="first" autocomplete="off"></label>
+    <label>Last name<input type="text" id="last" autocomplete="off"></label>
+    <label class="wide">Course<select id="course"><option>Please choose</option><option>Learn to swim</option><option>Better front crawl</option><option>Diving for beginners</option><option>Water polo</option></select></label>
+    <fieldset class="wide">Day<div class="choice"><label><input type="radio" name="day" value="Saturday">Saturday</label><label><input type="radio" name="day" value="Sunday">Sunday</label><label><input type="radio" name="day" value="Wednesday">Wednesday</label></div></fieldset>
+    <label class="tick wide"><input type="checkbox" id="goggles">I need to borrow goggles</label>
+    <label class="wide">Anything we should know<input type="text" id="more" autocomplete="off"></label>
+    <button class="wide">Send sign-up</button>
+  </form>
+  <p id="done"></p>
+  <p class="small">A practice page. Nothing is sent anywhere.</p>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  $("f").onsubmit = (e) => {
+    e.preventDefault(); const day = document.querySelector("input[name=day]:checked");
+    $("done").textContent = `Thank you, ${$("first").value} ${$("last").value}. ${$("course").value}, ${day ? day.value : "no day"}, goggles: ${$("goggles").checked ? "yes" : "no"}. Note: ${$("more").value || "none"}.`;
+    $("f").style.display = "none"; $("done").style.display = "block";
+  };
+</script></html>

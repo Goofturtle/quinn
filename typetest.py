@@ -207,6 +207,42 @@ def facts(out, say, apps, desk, only=()):
             pages[page] = got
         return pages
 
+    def choices():
+        """Settings: what lies under the middle of everything on a page that can be chosen, and of the search box's suggestions."""
+        import win32api
+        pages = {}
+        def tops():
+            found = []
+            win32gui.EnumWindows(lambda h, _: found.append(h) if win32gui.IsWindowVisible(h) and win32gui.GetWindowText(h) == "Settings" else None, None)
+            return found
+        def under(items):
+            got = []
+            with desk.lease.allow("facts"):
+                for r in items:
+                    x, y = (r["box"][0] + r["box"][2]) // 2, (r["box"][1] + r["box"][3]) // 2
+                    if r["box"][2] <= r["box"][0] or not 40 < y < 1030: continue
+                    try:
+                        info = Desktop(backend="uia").from_point(x, y).element_info; chain = []
+                        while info is not None and len(chain) < 6: chain.append([row(info)[k] for k in ("type", "name", "class", "id", "patterns")]); info = info.parent
+                        place = desk.point_info(x, y); got.append({"is": [r[k] for k in ("type", "name", "class", "id", "patterns")], "place": [place.get("app"), place.get("name"), place.get("role")], "chain": chain})
+                    except Exception as error: got.append({"is": [r["type"], r["name"]], "error": repr(error)[:120]})
+            return got
+        for page in ("themes", "personalization-background", "colors", "sound", "taskbar", "windowsupdate", "recovery", "privacy", "network-status", "powersleep", "yourinfo"):
+            os.startfile("ms-settings:" + page); time.sleep(5)
+            for h in tops()[:1]: win32gui.ShowWindow(h, 3)
+            time.sleep(1.2); all_ = [r for h in tops() for r in tree(UIAElementInfo(h), 500)]
+            pages[page] = under([r for r in all_ if r["type"] in ("ListItem", "RadioButton", "CheckBox", "Slider", "ComboBox", "Hyperlink", "TabItem", "TreeItem") or r["type"] == "Button" and r["id"] != "EntityItemButton" and r["id"] not in ("Minimize", "Maximize", "Close")])
+        for words in ("advanced", "storage"):
+            os.startfile("ms-settings:"); time.sleep(4); box = next((r for h in tops() for r in tree(UIAElementInfo(h), 500) if r["id"] == "CommandSearchTextBox"), None)
+            if not box: pages["search " + words] = "no box"; continue
+            win32api.SetCursorPos(((box["box"][0] + box["box"][2]) // 2, (box["box"][1] + box["box"][3]) // 2)); time.sleep(0.1)
+            win32api.mouse_event(2, 0, 0); win32api.mouse_event(4, 0, 0); time.sleep(0.4)
+            from quinn.hand import key_gap
+            slow(words, lambda ch, h=layout(): real(ch, h), key_gap, 1.0); time.sleep(2.5); seen = []
+            win32gui.EnumWindows(lambda h, _: seen.append(h) if win32gui.IsWindowVisible(h) and win32gui.GetClassName(h) in ("ApplicationFrameWindow", "Windows.UI.Core.CoreWindow", "Microsoft.UI.Content.PopupWindowSiteBridge", "Xaml_WindowedPopupClass") else None, None)
+            pages["search " + words] = {"windows": [[win32gui.GetClassName(h), win32gui.GetWindowText(h)] for h in seen], "items": under([r for h in seen for r in tree(UIAElementInfo(h), 500) if r["type"] == "ListItem" and "NavigationView" not in r["class"]])}
+        return pages
+
     def explorer():
         folder = Path.home() / "Documents" / "try"; folder.mkdir(exist_ok=True); (folder / "a.txt").write_text("a"); os.startfile(folder); time.sleep(5)
         rows = []
@@ -250,7 +286,7 @@ def facts(out, say, apps, desk, only=()):
                 for name, keys in (("edge address", (0x11, 0x4C)), ("edge new tab", (0x11, 0x54))):
                     key(*keys); time.sleep(wait); type_(f"example.org/{turn}{int(wait * 1000)}"); time.sleep(0.5); rows.append([name, wait, value()]); key(0x1B); key(0x1B); time.sleep(0.4)
         return rows
-    todo = {"paint": paint, "edge": edge, "settings": settings, "rows": rows, "explorer": explorer, "notepad": notepad, "after": after}
+    todo = {"paint": paint, "edge": edge, "settings": settings, "rows": rows, "choices": choices, "explorer": explorer, "notepad": notepad, "after": after}
     for name in only or todo: part(name, todo[name])
 
 

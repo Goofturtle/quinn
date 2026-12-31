@@ -47,7 +47,7 @@ class Scene:
 
     def __init__(self, shop, now, plan, goal):
         self.shop, self.now, self.plan, self.goal, self.rows, self.turn = shop, now, plan, goal, [], 0
-        self.working, self.lock, self.steps = threading.Event(), threading.Lock(), 0
+        self.working, self.lock, self.steps, self.cards = threading.Event(), threading.Lock(), 0, 0
 
     def you(self, words, seconds):
         """He speaks: the live caption grows with his words, then the finished sentence stands in the chat."""
@@ -91,6 +91,14 @@ class Scene:
     def step(self, doing):
         self.steps += 1
         self.shop.put(type="task", id="t", detail=doing)
+
+    def asks(self, summary, lines, yes):
+        """A card in the middle of the work, as the app shows it. He reads it and clicks; the answer that counts is the stage's own."""
+        plans = self.plan.get("cards") or [{}]; plan = plans[min(self.cards, len(plans) - 1)]; self.cards += 1; mine = f"stage-card-{self.cards}"
+        self.shop.put(type="confirmation", id=mine, summary=summary, steps=list(lines), kind="action"); self.shop.put(type="state", state="waiting")
+        self.rows.append([self.now(), "card", summary, 0]); time.sleep(plan.get("read", 2.2))
+        self.rows.append([self.now(), "click", "Yes" if yes else "No", 0]); self.shop.put(type="confirmation_resolved", id=mine)
+        self.shop.put(type="state", state="controlling")
 
     def interrupt(self, session, clock):
         """What he says while Quinn works. The judgement about his words was asked of the real chat model beforehand;
