@@ -91,6 +91,7 @@ say("source", SRC); line.hello(first=True, timeout=1200); say("connected")
 relay, eye, apps = Relay(line), Eye(), StartApps(); eye.start()
 names = apps.names(); say(len(names), "apps:", ", ".join(names)[:600])
 results = []
+subprocess.run(["taskkill", "/f", "/im", "wsl.exe"], capture_output=True)
 for job in JOBS:
     name = relay.task = job["name"]
     for exe in job.get("close", ["mspaint", "notepad", "win32calc", "CalculatorApp", "chrome", "msedge", "firefox"]):
