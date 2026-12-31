@@ -108,10 +108,51 @@ names = apps.names(); say(len(names), "apps:", ", ".join(names)[:600])
 results = []
 
 
+def probe_apps(names_wanted):
+    """No AI: opens each app twice and writes down every 40 ms what Windows says about it (is it ready?)."""
+    import comtypes.client, psutil, win32gui, win32process
+    from ctypes import wintypes
+    comtypes.client.GetModule("UIAutomationCore.dll"); from comtypes.gen import UIAutomationClient as U
+    uia = comtypes.client.CreateObject(U.CUIAutomation, interface=U.IUIAutomation)
+    yes = lambda prop, value: uia.CreatePropertyCondition(prop, value)
+    focusable = yes(U.UIA_IsKeyboardFocusablePropertyId, True)
+    for kind in (U.UIA_WindowControlTypeId, U.UIA_PaneControlTypeId, U.UIA_TitleBarControlTypeId): focusable = uia.CreateAndCondition(focusable, uia.CreateNotCondition(yes(U.UIA_ControlTypePropertyId, kind)))
+    busy_pointers, out = {win32gui.LoadCursor(0, 32514), win32gui.LoadCursor(0, 32650)}, []
+    desk = WindowsLoopDesktop(CaptureLease(lambda on, label: True), start_apps=apps)
+    for name in names_wanted:
+        for turn in (1, 2):
+            old = set(); win32gui.EnumWindows(lambda h, _: old.add(h) or True, None)
+            t0 = time.perf_counter(); rows, last, hwnd = [], None, None
+            try: apps.launch(apps.resolve(name))
+            except Exception as error: say("probe cannot open", name, repr(error)[:160]); break
+            while time.perf_counter() - t0 < 6:
+                if hwnd is None or not win32gui.IsWindowVisible(hwnd):
+                    new = []; win32gui.EnumWindows(lambda h, _: (win32gui.IsWindowVisible(h) and h not in old and win32gui.GetWindowText(h) and new.append(h)) or True, None)
+                    hwnd = new[0] if new else None
+                t = time.perf_counter() - t0; row = {"t": round(t, 3), "busy": win32gui.GetCursorInfo()[1] in busy_pointers}
+                if hwnd:
+                    a = time.perf_counter()
+                    try: row["filled"] = bool(uia.ElementFromHandle(hwnd).FindFirst(U.TreeScope_Descendants, focusable))
+                    except Exception as error: row["filled"] = None
+                    row["uia_ms"] = round((time.perf_counter() - a) * 1000); row["title"] = win32gui.GetWindowText(hwnd)[:40]
+                    box = win32gui.GetWindowRect(hwnd)
+                    try:
+                        pic = ImageGrab.grab(bbox=box).convert("L").resize((320, 200)); now_ = pic.tobytes()
+                        row["moved"] = None if last is None or len(last) != len(now_) else sum(abs(x - y) > 24 for x, y in zip(last, now_)); last = now_
+                    except Exception: pass
+                rows.append(row); time.sleep(0.03)
+            out.append({"app": name, "turn": turn, "rows": rows}); say("probe", name, turn, len(rows))
+            if hwnd:
+                win32gui.PostMessage(hwnd, 0x10, 0, 0)
+            time.sleep(2.0)
+    (OUT / "probe.json").write_text(json.dumps(out), "utf-8")
+
+
 def work(shop=None):
     for exe in ("wsl.exe", "SystemPropertiesPerformance.exe"): subprocess.run(["taskkill", "/f", "/im", exe], capture_output=True)
     for job in JOBS:
         name = relay.task = job["name"]
+        if job.get("probe"): probe_apps(job["probe"]); continue
         for exe in job.get("close", ["mspaint", "notepad", "win32calc", "CalculatorApp", "chrome", "msedge", "firefox"]):
             subprocess.run(["taskkill", "/f", "/im", exe + ".exe"], capture_output=True)
         if job.get("start"): os.startfile(job["start"]); time.sleep(4)
