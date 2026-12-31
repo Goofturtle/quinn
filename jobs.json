@@ -1,0 +1,5 @@
+[
+ {"name": "note", "goal": "Open Notepad and write a short shopping list: milk, eggs, bread and apples."},
+ {"name": "house", "goal": "Open Paint and draw a simple house with a red roof, a brown door and a yellow sun."},
+ {"name": "calc", "goal": "Open Calculator and work out 128 times 46."}
+]

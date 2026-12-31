@@ -1,0 +1,32 @@
+name: Real apps
+on: { push: { branches: [stage] } }
+permissions: { contents: write }
+jobs:
+  stage:
+    runs-on: windows-11-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the PC ready
+        shell: powershell
+        run: ./prepare.ps1
+      - name: Get Quinn and a recorder
+        shell: pwsh
+        run: |
+          $t = Get-Content target.json | ConvertFrom-Json
+          curl.exe -sL --fail --retry 3 -o Quinn-Beta-Setup.exe $t.url
+          if ((Get-FileHash Quinn-Beta-Setup.exe).Hash -ne $t.sha256) { throw "wrong hash" }
+          $w = Measure-Command { $p = Start-Process .\Quinn-Beta-Setup.exe '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LOG=install.log' -Wait -PassThru; $script:code = $p.ExitCode }
+          "installer: exit $code after $([int]$w.TotalSeconds) s"; if ($code -ne 0) { Get-Content install.log -Tail 30; throw "install failed" }
+          $a = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'winarm64' } else { 'win64' }
+          curl.exe -sL --fail --retry 3 -o ff.zip "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-$a-gpl.zip"
+          Expand-Archive ff.zip ff; $f = (Get-ChildItem ff -Recurse -Filter ffmpeg.exe).FullName; "STAGE_FFMPEG=$f" >> $env:GITHUB_ENV; $f
+      - name: Quinn at work
+        shell: pwsh
+        env: { REMOTE: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" }
+        run: |
+          $q = "$env:LOCALAPPDATA\Programs\Quinn"
+          & "$q\python\python.exe" -E -s -X utf8 stage.py $q out $env:GITHUB_RUN_ID $env:REMOTE jobs.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: out, path: out, retention-days: 3 }

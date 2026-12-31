@@ -1,0 +1,130 @@
+"""Runs an installed Quinn's own screen loop, with its real hands and eyes, in real apps on a clean Windows PC.
+The one thing that is not local is the reply of the AI model: it comes over link.py from the PC that holds the key, and
+is played back at the pace at which Claude really sent it. The time the relay itself takes is kept apart ("cut").
+stage.py QUINN_FOLDER OUT_FOLDER RUN REMOTE JOBS.json"""
+import ctypes, json, os, re, subprocess, sys, threading, time, traceback
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+APP, OUT, RUN, REMOTE = Path(sys.argv[1]), Path(sys.argv[2]).resolve(), sys.argv[3], sys.argv[4]
+JOBS = json.loads(Path(sys.argv[5]).read_text("utf-8"))
+OUT.mkdir(parents=True, exist_ok=True)
+sys.path[:0] = [str(HERE), str(APP)]
+os.chdir(APP)
+from quinn_start import use_source  # noqa: E402
+SRC = use_source(APP)
+from quinn.computer_use import ComputerUseSession, plan_scope  # noqa: E402
+from quinn.cu_brains import ClaudeBrain  # noqa: E402
+from quinn.desktop import CaptureLease, WindowsLoopDesktop  # noqa: E402
+from quinn.apps import StartApps  # noqa: E402
+from quinn.models import ModelError, ModelCancelled  # noqa: E402
+from PIL import ImageGrab  # noqa: E402
+from link import Line  # noqa: E402
+
+T0 = time.perf_counter()
+now = lambda: round(time.perf_counter() - T0, 4)
+LOG = (OUT / "stage.log").open("a", encoding="utf-8")
+
+
+def say(*parts):
+    text = f"{now():8.2f}  " + " ".join(str(p) for p in parts)
+    print(text, flush=True); LOG.write(text + "\n"); LOG.flush()
+
+
+class Relay:
+    """ClaudeBrain's stream_fn. paused() is the clock the session reads: it stands still while the relay carries."""
+
+    def __init__(self, line):
+        self.line, self.n, self.cuts, self._lost, self._since, self.task, self.calls = line, 0, [], 0.0, None, "", []
+
+    def clock(self):
+        return (self._since if self._since is not None else time.monotonic()) - self._lost
+
+    def stream(self, payload, *, timeout=90, cancel_event=None, **_):
+        self.n += 1
+        began, self._since = now(), time.monotonic()
+        try:
+            self.line.send({"n": self.n, "task": self.task, "payload": payload})
+            got = self.line.receive(timeout=400)
+        finally:
+            self._lost += time.monotonic() - self._since; self._since = None
+            self.cuts.append([began, now()])
+        self.calls.append({"asked": now(), "ms": got["ms"], "events": len(got["events"])})
+        start = time.perf_counter()
+        for ms, event in got["events"]:
+            left = ms / 1000 - (time.perf_counter() - start)
+            if left > 0: time.sleep(left)
+            if cancel_event is not None and cancel_event.is_set(): raise ModelCancelled("cancelled")
+            yield event
+        if got.get("error"):
+            failure = ModelError(got["error"]); failure.kind = got.get("kind", "other"); raise failure
+
+
+class Eye(threading.Thread):
+    """Where the pointer is, about 200 times a second, and whether the left button is down (for the film)."""
+
+    def __init__(self):
+        super().__init__(daemon=True); self.rows = []
+
+    def run(self):
+        class P(ctypes.Structure): _fields_ = [("x", ctypes.c_long), ("y", ctypes.c_long)]
+        p, last = P(), None
+        ctypes.windll.winmm.timeBeginPeriod(1)
+        while True:
+            ctypes.windll.user32.GetCursorPos(ctypes.byref(p)); down = bool(ctypes.windll.user32.GetAsyncKeyState(1) & 0x8000)
+            if (p.x, p.y, down) != last:
+                last = (p.x, p.y, down); self.rows.append([now(), p.x, p.y, int(down)])
+            time.sleep(0.004)
+
+
+def record(name):
+    """ffmpeg on the whole screen; the pointer is left out and drawn later from Eye's rows."""
+    tool = os.environ.get("STAGE_FFMPEG")
+    if not tool: return None
+    rate = os.environ.get("STAGE_FPS", "30")
+    p = subprocess.Popen([tool, "-hide_banner", "-loglevel", "error", "-y", "-f", "gdigrab", "-framerate", rate, "-draw_mouse", "0", "-i", "desktop",
+                          "-c:v", "libx264", "-preset", "ultrafast", "-qp", "12", "-pix_fmt", "yuv444p", str(OUT / f"{name}.mkv")], stdin=subprocess.PIPE)
+    return p, now()
+
+
+line = Line(OUT.parent / "line", REMOTE, RUN, "vm", "pc")
+say("source", SRC); line.hello(first=True, timeout=1200); say("connected")
+relay, eye, apps = Relay(line), Eye(), StartApps(); eye.start()
+names = apps.names(); say(len(names), "apps:", ", ".join(names)[:600])
+results = []
+for job in JOBS:
+    name = relay.task = job["name"]
+    for exe in job.get("close", ["mspaint", "notepad", "win32calc", "CalculatorApp", "chrome", "msedge", "firefox"]):
+        subprocess.run(["taskkill", "/f", "/im", exe + ".exe"], capture_output=True)
+    if job.get("start"): os.startfile(job["start"]); time.sleep(4)
+    time.sleep(1.5)
+    cancel, cards, steps = threading.Event(), [], []
+    scope = plan_scope(job["goal"], catalog=names)
+    desktop = WindowsLoopDesktop(CaptureLease(lambda on, label: True), research_profile=OUT.parent / "chrome-research", start_apps=apps, cancel_event=cancel)
+    if hasattr(desktop, "fast_look"): desktop.fast_look = True
+    brain = ClaudeBrain(scope, model=job.get("model", "claude-opus-5-5"), stream=True, stream_fn=relay.stream)
+
+    def approve(summary, lines, job=job):
+        yes = bool(job.get("allow") and re.search(job["allow"], summary + " " + " ".join(lines), re.I))
+        cards.append({"at": now(), "summary": summary, "yes": yes}); return yes
+    session = ComputerUseSession(scope, brain, desktop, approve=approve, cancel_event=cancel, clock=relay.clock,
+                                 on_progress=lambda r: steps.append([now(), r["step"], r["doing"]]))
+    session.settle = True
+    film, cut0, began, clock0 = record(name), len(relay.cuts), now(), relay.clock()
+    row = {"name": name, "goal": job["goal"], "apps": scope.apps, "sites": scope.sites, "began": began, "film_from": film[1] if film else None}
+    try:
+        with desktop.lease.allow("stage"):
+            result = session.run()
+        row.update(status=result.status, message=result.message[:400], evidence=result.evidence[:300], steps=result.steps, calls=result.calls, cost=round(result.cost, 4),
+                   blocked=[str(b)[:200] for b in result.blocked][:20], look_ms=result.look_ms, act_ms=result.act_ms, check_ms=result.check_ms,
+                   first_action_ms=result.first_action_ms, reply_first_ms=result.reply_first_ms, reply_end_ms=result.reply_end_ms, reply_done=result.reply_done,
+                   check_stops=result.check_stops, actions=[str(a)[:160] for a in result.actions][:160])
+    except Exception as error:
+        row.update(status="crash", message=repr(error)[:400]); say(traceback.format_exc())
+    row.update(ended=now(), quinn_seconds=round(relay.clock() - clock0, 2), cuts=relay.cuts[cut0:], cards=cards, doing=steps)
+    time.sleep(1.0); ImageGrab.grab().save(OUT / f"{name}-end.png")
+    if film:
+        film[0].stdin.write(b"q"); film[0].stdin.flush(); film[0].wait(timeout=60)
+    results.append(row); (OUT / "results.json").write_text(json.dumps(results, indent=1, ensure_ascii=False), "utf-8")
+    say(name, row["status"], "Quinn needed", row["quinn_seconds"], "s, steps", row.get("steps"), "calls", row.get("calls"), "|", row.get("message", "")[:120])
+(OUT / "pointer.json").write_text(json.dumps(eye.rows), "utf-8")
+line.send({"kind": "bye"}); time.sleep(3); line.close(); say("done")
