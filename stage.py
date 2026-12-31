@@ -195,10 +195,14 @@ def work(shop=None):
         time.sleep(1.5)
         cancel, cards, steps = threading.Event(), [], []
         scene = Scene(shop, now, job["scene"], job["goal"]) if shop is not None and job.get("scene") else None
-        scope = plan_scope(job["goal"], catalog=names)
+        named = {}
+        if job.get("needs") and "needs" in inspect.signature(plan_scope).parameters:  # what the chat model names beside its request (track reach)
+            from quinn.needs import checked
+            named = {"needs": checked(job["needs"], apps)}
+        scope = plan_scope(job["goal"], catalog=names, **named)
         desktop = WindowsLoopDesktop(CaptureLease(lambda on, label: True), research_profile=OUT.parent / "chrome-research", start_apps=apps, cancel_event=cancel)
         if hasattr(desktop, "fast_look"): desktop.fast_look = True
-        brain = ClaudeBrain(scope, model=job.get("model", "claude-opus-5-5"), stream=True, stream_fn=relay.stream, **({"speed": "fast"} if "speed" in inspect.signature(ClaudeBrain.__init__).parameters else {}))
+        brain = ClaudeBrain(scope, model=job.get("model", "claude-opus-5-5"), stream=True, stream_fn=relay.stream, **({"speed": "fast"} if "speed" in inspect.signature(ClaudeBrain.__init__).parameters else {}), **({"watches": True} if "watches" in inspect.signature(ClaudeBrain.__init__).parameters else {}))
         if hasattr(brain, "code"):
             from quinn.steer import new_code
             brain.code = new_code()

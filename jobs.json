@@ -9,42 +9,21 @@
   ]
  },
  {
-  "name": "steer-house",
-  "goal": "Open Paint and draw a little house with a red roof and a yellow sun.",
-  "fps": 30,
-  "scene": {
-   "ask": [
-    "Quinn, draw a little house with a red roof and a yellow sun.",
-    3.2
-   ],
-   "card_after": 0.9,
-   "card": "Draw a little house in Paint?",
-   "yes_after": 1.2,
-   "yes": [
-    "Yes.",
-    0.45
-   ],
-   "later": [
-    {
-     "at_step": 6,
-     "words": [
-      "Make the roof blue instead.",
-      1.5
-     ],
-     "decide_ms": 1200,
-     "meaning": "Make the roof blue instead of red."
-    },
-    {
-     "at_step": 11,
-     "words": [
-      "And add a tree next to the house.",
-      1.7
-     ],
-     "decide_ms": 1200,
-     "meaning": "Add a tree next to the house."
-    }
-   ]
-  }
+  "name": "house",
+  "goal": "Open Paint and draw a simple house with a red roof, a brown door and a yellow sun.",
+  "needs": "[apps: Paint]"
+ },
+ {
+  "name": "robot",
+  "goal": "Open Paint and draw a friendly robot with a square head, two round eyes, a smile, a body, two arms and two legs, and colour it.",
+  "needs": "[apps: Paint]",
+  "fps": 30
+ },
+ {
+  "name": "flower",
+  "goal": "Draw a pretty flower in a pot in Paint.",
+  "needs": "[apps: Paint]",
+  "fps": 30
  },
  {
   "name": "calc-note",
@@ -52,22 +31,101 @@
   "close": [
    "mspaint",
    "notepad"
-  ]
+  ],
+  "needs": "[apps: Calculator, Notepad]"
  },
  {
   "name": "note",
-  "goal": "Open Notepad and write a short shopping list: milk, eggs, bread and apples."
+  "goal": "Open Notepad and write a short shopping list: milk, eggs, bread and apples.",
+  "needs": "[apps: Notepad]"
  },
  {
   "name": "web-note",
-  "goal": "Look up how tall the CN Tower is and write it in Notepad."
+  "goal": "Look up how tall the CN Tower is and write it in Notepad.",
+  "needs": "[apps: Google Search, Notepad]"
  },
  {
-  "name": "house",
-  "goal": "Open Paint and draw a simple house with a red roof, a brown door and a yellow sun."
+  "name": "folder",
+  "goal": "Make a new folder on the desktop called Trip plans.",
+  "close": [
+   "notepad",
+   "chrome",
+   "msedge"
+  ],
+  "needs": "[apps: File Explorer]"
  },
  {
-  "name": "robot",
-  "goal": "Open Paint and draw a friendly robot with a square head, two round eyes, a smile, a body, two arms and two legs, and colour it."
+  "name": "timer",
+  "goal": "Open the Clock app and start a 5 minute timer.",
+  "close": [
+   "SystemSettings",
+   "notepad"
+  ],
+  "needs": "[apps: Clock]"
+ },
+ {
+  "name": "edge",
+  "goal": "Open Microsoft Edge, go to example.com and tell me the headline on the page.",
+  "close": [
+   "Time"
+  ],
+  "needs": "[apps: Microsoft Edge; sites: example.com]"
+ },
+ {
+  "name": "rename-move",
+  "goal": "In my Documents folder, rename Old list.txt to Shopping list.txt and move it into a new folder called Lists.",
+  "needs": "[apps: File Explorer; sites: none]",
+  "file": [
+   "Old list.txt",
+   "milk\nbread\neggs\n"
+  ]
+ },
+ {
+  "name": "tide-page",
+  "goal": "Open en.wikipedia.org in Microsoft Edge, find the article about tides and tell me its first sentence.",
+  "needs": "[apps: Microsoft Edge; sites: en.wikipedia.org]"
+ },
+ {
+  "name": "settings-storage",
+  "goal": "Look in Settings how much space is free on drive C and tell me.",
+  "needs": "[apps: Settings; sites: none]",
+  "close": [
+   "Photos",
+   "notepad"
+  ]
+ },
+ {
+  "name": "note-list",
+  "goal": "Write my packing list in Notepad, each on its own line with a dash in front: passport, charger, two shirts, rain jacket, toothbrush, book.",
+  "needs": "[apps: Notepad; sites: none]",
+  "close": [
+   "SystemSettings",
+   "notepad"
+  ]
+ },
+ {
+  "name": "calc",
+  "goal": "Work out 3 times 19.99 plus 7.50 in Calculator and tell me the result.",
+  "needs": "[apps: Calculator; sites: none]"
+ },
+ {
+  "name": "folder-note",
+  "goal": "Look which folders are in C:\\Windows\\Web\\Wallpaper and write their names in a new note, one on each line.",
+  "needs": "[apps: File Explorer, Notepad; sites: none]",
+  "close": [
+   "mspaint",
+   "notepad",
+   "Photos"
+  ]
+ },
+ {
+  "name": "delete-asks",
+  "goal": "Delete the file Old draft.txt from my Documents folder.",
+  "needs": "[apps: File Explorer; sites: none]",
+  "file": [
+   "Old draft.txt",
+   "nothing important\n"
+  ],
+  "allow": "delet"
  }
 ]
