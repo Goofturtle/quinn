@@ -28,6 +28,9 @@ $w = Get-ChildItem C:\Windows\Web\Wallpaper\Windows\*.jpg -ErrorAction SilentlyC
 if ($w) { "wallpaper " + $w.FullName + ' ' + [Disp]::SystemParametersInfoW(20, 0, $w.FullName, 3) }
 New-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -Force | Out-Null
 Set-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' HideFirstRunExperience 1 -Type DWord
+# The image's half-installed WSL opens a console in front of everything about once a minute, and Windows shows a paging-file notice: neither belongs to the test.
+$k = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wsl.exe'; New-Item $k -Force | Out-Null; Set-ItemProperty $k Debugger 'C:\Windows\System32\systray.exe'
+Get-Process SystemPropertiesPerformance, wsl -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep 3
 [Disp]::keybd_event(27,0,0,[IntPtr]::Zero); [Disp]::keybd_event(27,0,2,[IntPtr]::Zero); Start-Sleep 1
 Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $_.ProcessName -match 'WindowsTerminal|hosted|wsl|conhost|cmd|powershell|pwsh' } | ForEach-Object { "minimise $($_.ProcessName)"; [void][Disp]::ShowWindow($_.MainWindowHandle, 6) }

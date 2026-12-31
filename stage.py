@@ -90,9 +90,16 @@ def record(name, rate=30):
     """ffmpeg on the whole screen; the pointer is left out and drawn later from Eye's rows."""
     tool = os.environ.get("STAGE_FFMPEG")
     if not tool: return None
-    p = subprocess.Popen([tool, "-hide_banner", "-loglevel", "error", "-y", "-f", "gdigrab", "-framerate", str(rate), "-draw_mouse", "0", "-i", "desktop",
-                          "-c:v", "libx264", "-preset", "ultrafast", "-qp", "12", "-pix_fmt", "yuv444p", str(OUT / f"{name}.mkv")], stdin=subprocess.PIPE)
-    return p, now()
+    p = subprocess.Popen([tool, "-hide_banner", "-loglevel", "info", "-nostats", "-y", "-f", "gdigrab", "-framerate", str(rate), "-draw_mouse", "0", "-i", "desktop",
+                          "-c:v", "libx264", "-preset", "ultrafast", "-qp", "12", "-pix_fmt", "yuv444p", str(OUT / f"{name}.mkv")], stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+    began, first = [now()], threading.Event()
+
+    def read():  # the recorder says at which moment its first picture was taken
+        for row in p.stderr:
+            hit = re.search(rb"start: (\d{9,}\.\d+)", row)
+            if hit and not first.is_set(): began[0] = round(now() - (time.time() - float(hit[1])), 4); first.set()
+    threading.Thread(target=read, daemon=True).start(); first.wait(5)
+    return p, began[0]
 
 
 say("source", SRC)
@@ -102,7 +109,7 @@ results = []
 
 
 def work(shop=None):
-    subprocess.run(["taskkill", "/f", "/im", "wsl.exe"], capture_output=True)
+    for exe in ("wsl.exe", "SystemPropertiesPerformance.exe"): subprocess.run(["taskkill", "/f", "/im", exe], capture_output=True)
     for job in JOBS:
         name = relay.task = job["name"]
         for exe in job.get("close", ["mspaint", "notepad", "win32calc", "CalculatorApp", "chrome", "msedge", "firefox"]):
