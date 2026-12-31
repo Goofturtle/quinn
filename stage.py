@@ -2,7 +2,7 @@
 The one thing that is not local is the reply of the AI model: it comes over link.py from the PC that holds the key, and
 is played back at the pace at which Claude really sent it. The time the relay itself takes is kept apart ("cut").
 stage.py QUINN_FOLDER OUT_FOLDER RUN REMOTE JOBS.json"""
-import base64, ctypes, json, os, re, subprocess, sys, threading, time, traceback
+import base64, ctypes, json, os, re, subprocess, sys, threading, time, traceback, inspect
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 APP, OUT, RUN, REMOTE = Path(sys.argv[1]), Path(sys.argv[2]).resolve(), sys.argv[3], sys.argv[4]
@@ -124,7 +124,15 @@ def work(shop=None):
         scope = plan_scope(job["goal"], catalog=names)
         desktop = WindowsLoopDesktop(CaptureLease(lambda on, label: True), research_profile=OUT.parent / "chrome-research", start_apps=apps, cancel_event=cancel)
         if hasattr(desktop, "fast_look"): desktop.fast_look = True
-        brain = ClaudeBrain(scope, model=job.get("model", "claude-opus-5-5"), stream=True, stream_fn=relay.stream)
+        brain = ClaudeBrain(scope, model=job.get("model", "claude-opus-5-5"), stream=True, stream_fn=relay.stream, **({"speed": "fast"} if "speed" in inspect.signature(ClaudeBrain.__init__).parameters else {}))
+        if hasattr(brain, "code"):
+            from quinn.steer import new_code
+            brain.code = new_code()
+        if hasattr(desktop, "hand_stays"): desktop.hand_stays = True
+        ahead_ms = 0  # what the app asks for while its card waits: asked now, and what the relay needs for it is cut out
+        if callable(getattr(brain, "prepare", None)):
+            before = len(relay.calls); brain.prepare(); brain._ahead.done.wait(300); ahead_ms = sum(c["ms"] for c in relay.calls[before:])
+            say(name, "asked while the card waits:", ahead_ms, "ms,", [m.get("kind") for m in getattr(brain._ahead, "moves", ())])
 
         def approve(summary, lines, job=job):
             yes = bool(job.get("allow") and re.search(job["allow"], summary + " " + " ".join(lines), re.I))
@@ -134,11 +142,14 @@ def work(shop=None):
         session.settle = True
         film = record(name, job.get("fps", 30))
         if scene: scene.opening(scope, getattr(brain, "label", "") or "Claude"); scene.go(); scene.interrupt(session, relay.clock)
+        read = (job["scene"].get("yes_after", 1.1) + job["scene"].get("yes", ["", 0.45])[1]) if scene else job.get("card", 1.5)  # seconds the card is on screen
         cut0, began, clock0 = len(relay.cuts), now(), relay.clock()
-        row = {"name": name, "goal": job["goal"], "apps": scope.apps, "sites": scope.sites, "began": began, "film_from": film[1] if film else None}
+        if ahead_ms / 1000 > read: time.sleep(ahead_ms / 1000 - read)  # the answer would not have been there yet at his yes
+        row = {"name": name, "goal": job["goal"], "apps": scope.apps, "sites": scope.sites, "ahead_ms": ahead_ms, "card_s": read, "began": began, "film_from": film[1] if film else None}
         try:
             with desktop.lease.allow("stage"):
                 result = session.run()
+                if callable(getattr(desktop, "hand_home", None)): desktop.hand_home()
             row.update(status=result.status, message=result.message[:400], evidence=result.evidence[:300], steps=result.steps, calls=result.calls, cost=round(result.cost, 4),
                        blocked=[str(b)[:200] for b in result.blocked][:20], look_ms=result.look_ms, act_ms=result.act_ms, check_ms=result.check_ms,
                        first_action_ms=result.first_action_ms, reply_first_ms=result.reply_first_ms, reply_end_ms=result.reply_end_ms, reply_done=result.reply_done,
