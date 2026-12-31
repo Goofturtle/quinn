@@ -5,28 +5,13 @@ jobs:
   look:
     strategy:
       fail-fast: false
-      matrix: { os: [windows-2025, windows-2022, windows-11-arm] }
+      matrix: { os: [windows-2025, windows-11-arm] }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
+      - uses: actions/checkout@v4
       - shell: powershell
-        run: |
-          $ErrorActionPreference = 'Continue'
-          New-Item -ItemType Directory out -Force | Out-Null
-          (Get-CimInstance Win32_OperatingSystem).Caption + ' ' + (Get-CimInstance Win32_OperatingSystem).BuildNumber
-          (Get-CimInstance Win32_Processor | Select-Object -First 1).Name
-          "cores $env:NUMBER_OF_PROCESSORS  arch $env:PROCESSOR_ARCHITECTURE  mem $([math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB))"
-          Get-StartApps | Sort-Object Name | ForEach-Object { $_.Name + ' | ' + $_.AppID } | Out-File out/apps.txt -Encoding utf8
-          Get-Command python -ErrorAction SilentlyContinue | ForEach-Object { $_.Source }
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          [System.Windows.Forms.Screen]::AllScreens | ForEach-Object { "$($_.DeviceName) $($_.Bounds)" }
-          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "Set-DisplayResolution: $_" }
-          Start-Sleep 2
-          [System.Windows.Forms.Screen]::AllScreens | ForEach-Object { "$($_.DeviceName) $($_.Bounds)" }
-          function Shot($name) { $b = [System.Windows.Forms.SystemInformation]::VirtualScreen; $m = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($m); $g.CopyFromScreen($b.X, $b.Y, 0, 0, $m.Size); $m.Save("out/$name.png"); $g.Dispose(); $m.Dispose() }
-          Shot '0-desktop'
-          foreach ($p in 'mspaint','notepad','calc','ms-settings:','msedge') { try { Start-Process $p; Start-Sleep 7; Shot "1-$($p -replace ':','')" } catch { "$p : $_" } }
-          Get-Process | Where-Object MainWindowTitle | Select-Object ProcessName, MainWindowTitle | Format-Table -Auto
+        run: ./probe.ps1
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "look-${{ matrix.os }}", path: out, retention-days: 1 }
