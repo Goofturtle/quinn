@@ -1,1 +1,75 @@
-[{"name": "facts", "goal": "", "facts": ["settings", "after"]}]
+[
+ {
+  "name": "facts",
+  "goal": "",
+  "facts": [
+   "rows"
+  ]
+ },
+ {
+  "name": "pool-beside",
+  "goal": "Take the free place on this page as soon as one comes free, and meanwhile write my list of things to bring into Notepad",
+  "needs": "[apps: the open window, Notepad; sites: none]",
+  "page": true,
+  "free_after": 9,
+  "allow": "Take the place",
+  "fps": 30,
+  "script": [
+   [
+    {
+     "kind": "watch",
+     "program": "if until(lambda: ready(\"Take the place\"), 60):\n    if click(\"Take the place\"):\n        log(\"in\", until(lambda: item(\"You're in\"), 5) != False)",
+     "seconds": 90,
+     "presses": [
+      {
+       "button": "Take the place",
+       "when": "the moment a place comes free"
+      }
+     ]
+    },
+    {
+     "kind": "open_app",
+     "name": "Notepad"
+    }
+   ],
+   [
+    {
+     "kind": "type",
+     "text": "Things to bring for swimming on Saturday: a towel, swimming trunks, goggles, a bottle of water, two euros for the locker, a comb, dry socks and something to eat for the way home. We leave at half past nine and take the bus from the station.\nThings to bring for swimming on Saturday: a towel, swimming trunks, goggles, a bottle of water, two euros for the locker, a comb, dry socks and something to eat for the way home. We leave at half past nine and take the bus from the station.\nThings to bring for swimming on Saturday: a towel, swimming trunks, goggles, a bottle of water, two euros for the locker, a comb, dry socks and something to eat for the way home. We leave at half past nine and take the bus from the station."
+    },
+    {
+     "kind": "wait",
+     "seconds": 30
+    }
+   ]
+  ]
+ },
+ {
+  "name": "pool-wait",
+  "goal": "Take the free place on this page as soon as one comes free",
+  "needs": "[apps: the open window; sites: none]",
+  "page": true,
+  "free_after": 5,
+  "allow": "Take the place",
+  "fps": 30,
+  "script": [
+   [
+    {
+     "kind": "watch",
+     "program": "point(\"Take the place\")\nif until(lambda: ready(\"Take the place\"), 60):\n    if click(\"Take the place\"):\n        log(\"in\", until(lambda: item(\"You're in\"), 5) != False)",
+     "seconds": 90,
+     "presses": [
+      {
+       "button": "Take the place",
+       "when": "the moment a place comes free"
+      }
+     ]
+    },
+    {
+     "kind": "wait",
+     "seconds": 30
+    }
+   ]
+  ]
+ }
+]

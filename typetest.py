@@ -186,6 +186,27 @@ def facts(out, say, apps, desk, only=()):
             pages[page] = {"windows": len(tops), "places": places, "rows": [r for r in rows if r["patterns"] and r["patterns"] != ["scrollitem"]]}
         return pages
 
+    def rows():
+        """What does Windows say is under a click on a row of Settings: on its words, in its middle, on its arrow?"""
+        pages = {}
+        for page in ("storagesense", "display", "about", "sound", "system"):
+            os.startfile("ms-settings:" + page); time.sleep(6); tops = []
+            win32gui.EnumWindows(lambda h, _: tops.append(h) if win32gui.IsWindowVisible(h) and win32gui.GetWindowText(h) == "Settings" else None, None)
+            for h in tops[:1]: win32gui.ShowWindow(h, 3)
+            time.sleep(1.5); all_ = [r for h in tops for r in tree(UIAElementInfo(h), 500)]; got = []
+            with desk.lease.allow("facts"):
+                for r in all_:
+                    if r["id"] != "EntityItemButton" or r["box"][2] <= r["box"][0] or len(got) >= 9: continue
+                    y = (r["box"][1] + r["box"][3]) // 2; here = {"arrow": r["name"], "class": r["class"], "points": []}
+                    left = min((q["box"][0] for q in all_ if q["type"] in ("Group", "Button", "ListItem") and q["box"][1] <= y < q["box"][3] and q["box"][0] > 360 and q["box"][2] >= r["box"][2]), default=r["box"][0] - 600)
+                    for x in (left + 80, (left + r["box"][2]) // 2, (r["box"][0] + r["box"][2]) // 2):
+                        info = Desktop(backend="uia").from_point(x, y).element_info; chain = []
+                        while info is not None and len(chain) < 4: chain.append({k: v for k, v in row(info, len(chain)).items() if k != "depth"}); info = info.parent
+                        place = desk.point_info(x, y); here["points"].append({"x": x, "y": y, "place": {k: place.get(k) for k in ("name", "role", "box")}, "chain": chain})
+                    got.append(here)
+            pages[page] = got
+        return pages
+
     def explorer():
         folder = Path.home() / "Documents" / "try"; folder.mkdir(exist_ok=True); (folder / "a.txt").write_text("a"); os.startfile(folder); time.sleep(5)
         rows = []
@@ -229,7 +250,7 @@ def facts(out, say, apps, desk, only=()):
                 for name, keys in (("edge address", (0x11, 0x4C)), ("edge new tab", (0x11, 0x54))):
                     key(*keys); time.sleep(wait); type_(f"example.org/{turn}{int(wait * 1000)}"); time.sleep(0.5); rows.append([name, wait, value()]); key(0x1B); key(0x1B); time.sleep(0.4)
         return rows
-    todo = {"paint": paint, "edge": edge, "settings": settings, "explorer": explorer, "notepad": notepad, "after": after}
+    todo = {"paint": paint, "edge": edge, "settings": settings, "rows": rows, "explorer": explorer, "notepad": notepad, "after": after}
     for name in only or todo: part(name, todo[name])
 
 

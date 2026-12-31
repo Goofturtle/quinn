@@ -181,6 +181,47 @@ def probe_apps(names_wanted):
     (OUT / "probe.json").write_text(json.dumps(out), "utf-8")
 
 
+class Script:
+    """No AI: the replies stand in the job, one row of steps after the other. For what only a real desktop can show."""
+    watches, model, label = True, "script", "a script"
+
+    def __init__(self, replies): self.replies, self.heard = [*replies], []
+
+    def decide(self, obs, results, *, cancel_event=None):
+        from quinn.computer_use import BrainTurn
+        self.heard.append([now(), obs.app, obs.title[:60], [f"{r.kind} {r.status}: {r.message}"[:1500] for r in results]])
+        reply = self.replies.pop(0) if self.replies else [{"kind": "done", "evidence": "The script is through."}]
+        return BrainTurn(tuple({"id": f"s{len(self.heard)}-{n}", **step} for n, step in enumerate(reply)))
+
+
+PAGE = {"free": None, "asked": 0, "at": None}  # the practice page: free = the moment from which it says that a place is free
+
+
+def serve():
+    """The practice pages on this PC itself, at http://riverside-pool.localhost/ (a browser takes every name ending in .localhost for this PC)."""
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+    class Pages(SimpleHTTPRequestHandler):
+        def __init__(self, *a, **k): super().__init__(*a, directory=str(HERE / "pages" / "pool"), **k)
+
+        def do_GET(self):
+            if self.path.split("?")[0].strip("/") != "free": return super().do_GET()
+            PAGE["asked"] += 1; yes = PAGE["free"] is not None and time.perf_counter() >= PAGE["free"]
+            if yes and PAGE["at"] is None: PAGE["at"] = now()
+            data = b"yes" if yes else b"no"
+            self.send_response(200); self.send_header("Content-Length", str(len(data))); self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(data)
+
+        def log_message(self, *a): pass
+    threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", 80), Pages).serve_forever, daemon=True).start()
+
+
+def comes_free(session, seconds):
+    """The place comes free this long after the program that watches it has started."""
+    from quinn import watch
+    while not watch.is_open(session): time.sleep(0.05)
+    PAGE["free"] = time.perf_counter() + seconds
+
+
 def work(shop=None):
     for exe in ("wsl.exe", "SystemPropertiesPerformance.exe"): subprocess.run(["taskkill", "/f", "/im", exe], capture_output=True)
     for job in JOBS:
@@ -195,24 +236,35 @@ def work(shop=None):
         for exe in job.get("close", ["mspaint", "notepad", "win32calc", "CalculatorApp", "chrome", "msedge", "firefox"]):
             subprocess.run(["taskkill", "/f", "/im", exe + ".exe"], capture_output=True)
         if job.get("start"): os.startfile(job["start"]); time.sleep(4)
+        if job.get("page"):  # the practice page, open in the browser before he asks
+            if not PAGE.get("up"): serve(); PAGE["up"] = True
+            PAGE.update(free=None, asked=0, at=None)
+            os.startfile("msedge.exe", arguments="--new-window --start-maximized --no-first-run http://riverside-pool.localhost/"); time.sleep(8)
         if job.get("file"):  # a text file of the person's, already open
             note = Path.home() / "Documents" / job["file"][0]; note.write_text(job["file"][1], "utf-8"); os.startfile(note); time.sleep(5)
         subprocess.run(["taskkill", "/f", "/fi", "WINDOWTITLE eq C:\\Windows\\system32\\wsl.exe*"], capture_output=True)
         time.sleep(1.5)
         cancel, cards, steps = threading.Event(), [], []
         scene = Scene(shop, now, job["scene"], job["goal"]) if shop is not None and job.get("scene") else None
+        desktop = WindowsLoopDesktop(CaptureLease(lambda on, label: True), research_profile=OUT.parent / "chrome-research", start_apps=apps, cancel_event=cancel)
         named = {}
         if job.get("needs") and "needs" in inspect.signature(plan_scope).parameters:  # what the chat model names beside its request (track reach)
             from quinn.needs import checked
-            named = {"needs": checked(job["needs"], apps)}
+            needs = checked(job["needs"], apps)
+            if getattr(needs, "here", False):  # decision 890: the window he has open now
+                from dataclasses import replace
+                with desktop.lease.allow("stage"): needs = replace(needs, window=desktop.open_window())
+                say(name, "the open window:", needs.window)
+            named = {"needs": needs}
         scope = plan_scope(job["goal"], catalog=names, **named)
-        desktop = WindowsLoopDesktop(CaptureLease(lambda on, label: True), research_profile=OUT.parent / "chrome-research", start_apps=apps, cancel_event=cancel)
         if hasattr(desktop, "fast_look"): desktop.fast_look = True
         brain = ClaudeBrain(scope, model=job.get("model", "claude-opus-5-5"), stream=True, stream_fn=relay.stream, **({"speed": "fast"} if "speed" in inspect.signature(ClaudeBrain.__init__).parameters else {}), **({"watches": True} if "watches" in inspect.signature(ClaudeBrain.__init__).parameters else {}))
         if hasattr(brain, "code"):
             from quinn.steer import new_code
             brain.code = new_code()
+        if job.get("script"): brain = Script(job["script"])
         if hasattr(desktop, "hand_stays"): desktop.hand_stays = True
+        if hasattr(desktop, "real_keys"): desktop.real_keys = True
         ahead_ms = 0  # what the app asks for while its card waits: asked now, and what the relay needs for it is cut out
         if callable(getattr(brain, "prepare", None)):
             before = len(relay.calls); brain.prepare(); brain._ahead.done.wait(300); ahead_ms = sum(c["ms"] for c in relay.calls[before:])
@@ -228,6 +280,7 @@ def work(shop=None):
             from quinn.steer import Box
             session.box = Box()
         film = record(name, job.get("fps", 30))
+        if job.get("free_after") is not None: threading.Thread(target=comes_free, args=(session, job["free_after"]), daemon=True).start()
         if scene: scene.opening(scope, getattr(brain, "label", "") or "Claude"); scene.go(); scene.interrupt(session, relay.clock)
         read = (job["scene"].get("yes_after", 1.1) + job["scene"].get("yes", ["", 0.45])[1]) if scene else job.get("card", 1.5)  # seconds the card is on screen
         SAMPLES.clear()
@@ -245,6 +298,9 @@ def work(shop=None):
         except Exception as error:
             row.update(status="crash", message=repr(error)[:400]); say(traceback.format_exc())
         row.update(ended=now(), quinn_seconds=round(relay.clock() - clock0, 2), cuts=relay.cuts[cut0:], cards=cards, doing=steps, samples=[list(s) for s in SAMPLES])
+        if job.get("page"): row["page"] = {"free_at": PAGE["at"], "asked": PAGE["asked"]}
+        if job.get("script"): row["heard"] = brain.heard
+        if getattr(session, "watching", None) is not None: row["watch_ms"] = [round(w * 1000) for w in session.watching.waits]
         if scene:
             scene.close(row["status"], job["scene"].get("last") or ("Done. " + row.get("evidence", "") if row["status"] == "done" else row.get("message", ""))[:240])
             row["said"] = scene.rows
