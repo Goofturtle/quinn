@@ -1,0 +1,17 @@
+click Ask Quinn
+wait 3
+look asked
+click Message to Quinn
+type what is the capital of France?{ENTER}
+wait 45
+look answer-france
+click Message to Quinn
+type set a timer for 15 seconds{ENTER}
+wait 6
+look timer-set
+wait 16
+look timer-rang
+click Message to Quinn
+type open Notepad{ENTER}
+wait 25
+look notepad-without-key
