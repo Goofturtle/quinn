@@ -97,6 +97,9 @@ for job in JOBS:
     for exe in job.get("close", ["mspaint", "notepad", "win32calc", "CalculatorApp", "chrome", "msedge", "firefox"]):
         subprocess.run(["taskkill", "/f", "/im", exe + ".exe"], capture_output=True)
     if job.get("start"): os.startfile(job["start"]); time.sleep(4)
+    if job.get("file"):  # a text file of the person's, already open
+        note = Path.home() / "Documents" / job["file"][0]; note.write_text(job["file"][1], "utf-8"); os.startfile(note); time.sleep(5)
+    subprocess.run(["taskkill", "/f", "/fi", "WINDOWTITLE eq C:\\Windows\\system32\\wsl.exe*"], capture_output=True)
     time.sleep(1.5)
     cancel, cards, steps = threading.Event(), [], []
     scope = plan_scope(job["goal"], catalog=names)
