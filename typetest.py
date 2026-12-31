@@ -99,3 +99,93 @@ def run(out, say):
         for name in ways:
             mine = [r for r in rows if r["app"] == app and r["way"] == name]
             say(app, name, sum(r["ok"] for r in mine), "of", len(mine), "whole;", round(sum(r["ms"] for r in mine) / sum(len(r["text"]) for r in mine), 1), "ms a letter;", [r["got"][:60] for r in mine if not r["ok"]][:3])
+
+
+def facts(out, say, apps, desk):
+    """No AI: what Windows says about the places at which Quinn stumbled in run all4."""
+    import win32gui, win32process, psutil
+    from PIL import ImageChops, ImageGrab
+    from pywinauto import Desktop
+    from pywinauto.uia_defines import IUIA
+    from pywinauto.uia_element_info import UIAElementInfo
+    found = {}
+
+    def row(info, depth=0):
+        e = info.element; pats = []
+        for name, pid in (("expand", 10005), ("toggle", 10015), ("invoke", 10000), ("select", 10010), ("value", 10002), ("scrollitem", 10017)):
+            try:
+                if e.GetCurrentPattern(pid): pats.append(name)
+            except Exception: pass
+        r = info.rectangle
+        return {"depth": depth, "type": info.control_type, "name": str(info.name)[:80], "class": str(info.class_name)[:60], "id": str(info.automation_id)[:60], "patterns": pats, "box": [r.left, r.top, r.right, r.bottom]}
+
+    def tree(info, limit=220, depth=0, rows=None):
+        rows = [] if rows is None else rows
+        if len(rows) >= limit or depth > 14: return rows
+        rows.append(row(info, depth))
+        for child in info.children(): tree(child, limit, depth + 1, rows)
+        return rows
+
+    def windows(exe):
+        rows = []
+        def one(h, _):
+            if win32gui.IsWindowVisible(h):
+                try: name = psutil.Process(win32process.GetWindowThreadProcessId(h)[1]).name()
+                except Exception: name = ""
+                if name.lower() == exe: rows.append({"id": h, "title": win32gui.GetWindowText(h)[:80], "class": win32gui.GetClassName(h), "owner": win32gui.GetWindow(h, 4), "rect": win32gui.GetWindowRect(h)})
+            return True
+        win32gui.EnumWindows(one, None); return rows
+
+    def moves(press, seconds=2.0):
+        """When, after a key, does the window in front change for the first time and when for the last time? (ms, share changed)"""
+        box = win32gui.GetWindowRect(win32gui.GetForegroundWindow()); last = first = ImageGrab.grab(bbox=box).convert("L").resize((480, 270)); rows = []
+        began = time.perf_counter(); press()
+        while time.perf_counter() - began < seconds:
+            at = time.perf_counter() - began; now = ImageGrab.grab(bbox=box).convert("L").resize((480, 270))
+            n = sum(ImageChops.difference(last, now).histogram()[24:])
+            if n: rows.append([round(at * 1000), n]); last = now
+            time.sleep(0.02)
+        return rows
+
+    def key(*vks):
+        send([(v, 0, 1 if v in (0x2E,) else 0) for v in vks] + [(v, 0, 2 | (1 if v in (0x2E,) else 0)) for v in reversed(vks)])
+
+    def part(name, work):
+        try: found[name] = work()
+        except Exception as error: found[name] = {"error": repr(error)[:300]}
+        (out / "facts.json").write_text(json.dumps(found, ensure_ascii=False, indent=0, default=str), "utf-8"); say("facts", name, str(found[name])[:160])
+
+    def paint():
+        apps.launch(apps.resolve("Paint")); time.sleep(5); win32gui.ShowWindow(win32gui.GetForegroundWindow(), 3); time.sleep(1.5)
+        out_rows = {}
+        with desk.lease.allow("facts"):
+            for x, y in ((409, 105), (409, 122), (307, 95), (532, 91), (793, 91), (960, 540)):
+                info = Desktop(backend="uia").from_point(x, y).element_info; chain = []
+                while info is not None and len(chain) < 6: chain.append(row(info, len(chain))); info = info.parent
+                out_rows[f"{x},{y}"] = {"place": desk.point_info(x, y), "chain": chain}
+        return out_rows
+
+    def edge():
+        os.startfile("msedge.exe", arguments="--new-window --no-first-run https://example.com"); time.sleep(12); rows = windows("msedge.exe")
+        for w in rows:
+            if w["owner"]: w["tree"] = tree(UIAElementInfo(w["id"]), 80)
+        return rows
+
+    def settings():
+        os.startfile("ms-settings:storagesense"); time.sleep(7)
+        rows = tree(UIAElementInfo(win32gui.GetForegroundWindow()), 400)
+        return {"front": win32gui.GetWindowText(win32gui.GetForegroundWindow()), "rows": [r for r in rows if r["type"] in ("Button", "Group", "ComboBox", "Edit", "ListItem", "Hyperlink") or r["patterns"]]}
+
+    def explorer():
+        folder = Path.home() / "Documents" / "try"; folder.mkdir(exist_ok=True); (folder / "a.txt").write_text("a"); os.startfile(folder); time.sleep(5)
+        rows = []
+        for _ in range(5):
+            rows.append(["ctrl+shift+n", moves(lambda: key(0x11, 0x10, 0x4E))]); key(0x0D); time.sleep(1.0)
+        rows.append(["f5", moves(lambda: key(0x74))]); return rows
+
+    def notepad():
+        subprocess.Popen(["notepad.exe"]); time.sleep(6); rows = []
+        for _ in range(4): rows.append(["ctrl+n", moves(lambda: key(0x11, 0x4E))]); time.sleep(0.5)
+        for _ in range(3): rows.append(["letter", moves(lambda: key(0x41), 0.8)])
+        return rows
+    for name, work in (("paint", paint), ("edge", edge), ("settings", settings), ("explorer", explorer), ("notepad", notepad)): part(name, work)

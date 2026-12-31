@@ -189,6 +189,9 @@ def work(shop=None):
         if job.get("typetest"):
             from typetest import run as type_test
             type_test(OUT, say); continue
+        if job.get("facts"):
+            from typetest import facts
+            facts(OUT, say, apps, WindowsLoopDesktop(CaptureLease(lambda on, label: True), start_apps=apps)); continue
         for exe in job.get("close", ["mspaint", "notepad", "win32calc", "CalculatorApp", "chrome", "msedge", "firefox"]):
             subprocess.run(["taskkill", "/f", "/im", exe + ".exe"], capture_output=True)
         if job.get("start"): os.startfile(job["start"]); time.sleep(4)
