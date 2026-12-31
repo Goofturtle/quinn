@@ -101,7 +101,7 @@ def run(out, say):
             say(app, name, sum(r["ok"] for r in mine), "of", len(mine), "whole;", round(sum(r["ms"] for r in mine) / sum(len(r["text"]) for r in mine), 1), "ms a letter;", [r["got"][:60] for r in mine if not r["ok"]][:3])
 
 
-def facts(out, say, apps, desk):
+def facts(out, say, apps, desk, only=()):
     """No AI: what Windows says about the places at which Quinn stumbled in run all4."""
     import win32gui, win32process, psutil
     from PIL import ImageChops, ImageGrab
@@ -172,9 +172,19 @@ def facts(out, say, apps, desk):
         return rows
 
     def settings():
-        os.startfile("ms-settings:storagesense"); time.sleep(7)
-        rows = tree(UIAElementInfo(win32gui.GetForegroundWindow()), 400)
-        return {"front": win32gui.GetWindowText(win32gui.GetForegroundWindow()), "rows": [r for r in rows if r["type"] in ("Button", "Group", "ComboBox", "Edit", "ListItem", "Hyperlink") or r["patterns"]]}
+        pages = {}
+        for page in ("storagesense", "display", "about", "sound"):
+            os.startfile("ms-settings:" + page); time.sleep(7); tops = []
+            win32gui.EnumWindows(lambda h, _: tops.append(h) if win32gui.IsWindowVisible(h) and win32gui.GetWindowText(h) == "Settings" else None, None)
+            rows = [r for h in tops for r in tree(UIAElementInfo(h), 500)]; places = {}
+            with desk.lease.allow("facts"):
+                for r in rows:
+                    if "expand" in r["patterns"] and r["box"][2] > r["box"][0]:
+                        try:
+                            place = desk.point_info((r["box"][0] + r["box"][2]) // 2, (r["box"][1] + r["box"][3]) // 2); places[r["name"]] = {k: place.get(k) for k in ("app", "title", "name", "role", "box")}
+                        except Exception as error: places[r["name"]] = repr(error)[:100]
+            pages[page] = {"windows": len(tops), "places": places, "rows": [r for r in rows if r["patterns"] and r["patterns"] != ["scrollitem"]]}
+        return pages
 
     def explorer():
         folder = Path.home() / "Documents" / "try"; folder.mkdir(exist_ok=True); (folder / "a.txt").write_text("a"); os.startfile(folder); time.sleep(5)
@@ -188,7 +198,39 @@ def facts(out, say, apps, desk):
         for _ in range(4): rows.append(["ctrl+n", moves(lambda: key(0x11, 0x4E))]); time.sleep(0.5)
         for _ in range(3): rows.append(["letter", moves(lambda: key(0x41), 0.8)])
         return rows
-    for name, work in (("paint", paint), ("edge", edge), ("settings", settings), ("explorer", explorer), ("notepad", notepad)): part(name, work)
+    def after():
+        """Letters typed so soon after a shortcut: do they reach what the shortcut opens?"""
+        from quinn.hand import key_gap
+        from pywinauto.controls.uiawrapper import UIAWrapper
+        type_ = lambda text: slow(text, lambda ch, h=layout(): real(ch, h), key_gap, 1.0)
+        focused = lambda: UIAElementInfo(IUIA().iuia.GetFocusedElement())
+        def value():
+            info = focused(); box = UIAWrapper(info)
+            for read in (lambda: box.iface_value.CurrentValue, lambda: box.iface_text.DocumentRange.GetText(500)):
+                try: return [info.name[:60], str(read())[:120]]
+                except Exception: pass
+            return [info.name[:60], None]
+        rows = []; waits = (0.0, 0.05, 0.1, 0.2, 0.3, 0.5)
+        folder = Path.home() / "Documents" / "try2"; folder.mkdir(exist_ok=True); os.startfile(folder); time.sleep(5)
+        for turn in range(3):
+            for wait in waits:
+                had = {p.name for p in folder.iterdir()}; key(0x11, 0x10, 0x4E); time.sleep(wait); type_(f"Made {turn}{int(wait * 1000)}"); key(0x0D); time.sleep(1.5)
+                rows.append(["explorer", wait, sorted({p.name for p in folder.iterdir()} - had)])
+        subprocess.run(["taskkill", "/f", "/im", "notepad.exe"], capture_output=True); subprocess.Popen(["notepad.exe"]); time.sleep(7); type_("alpha height beta"); time.sleep(0.5)
+        for turn in range(3):
+            for wait in waits:
+                key(0x11, 0x46); time.sleep(wait); type_("height"); time.sleep(0.6); box = value(); key(0x1B); key(0x1B); time.sleep(0.5); rows.append(["notepad find", wait, box, value()])
+                key(0x11, 0x41); key(0x2E); time.sleep(0.2); type_("alpha height beta"); time.sleep(0.4)
+                key(0x11, 0x4E); time.sleep(wait); type_("new tab text"); time.sleep(0.6); rows.append(["notepad new tab", wait, value()])
+                key(0x11, 0x41); key(0x2E); time.sleep(0.2); type_("alpha height beta"); time.sleep(0.4)
+        os.startfile("msedge.exe", arguments="--new-window --no-first-run https://example.com"); time.sleep(10)
+        for turn in range(3):
+            for wait in waits:
+                for name, keys in (("edge address", (0x11, 0x4C)), ("edge new tab", (0x11, 0x54))):
+                    key(*keys); time.sleep(wait); type_(f"example.org/{turn}{int(wait * 1000)}"); time.sleep(0.5); rows.append([name, wait, value()]); key(0x1B); key(0x1B); time.sleep(0.4)
+        return rows
+    todo = {"paint": paint, "edge": edge, "settings": settings, "explorer": explorer, "notepad": notepad, "after": after}
+    for name in only or todo: part(name, todo[name])
 
 
 def second(out, say):

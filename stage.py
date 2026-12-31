@@ -191,7 +191,7 @@ def work(shop=None):
             getattr(typetest, job["typetest"])(OUT, say); continue
         if job.get("facts"):
             from typetest import facts
-            facts(OUT, say, apps, WindowsLoopDesktop(CaptureLease(lambda on, label: True), start_apps=apps)); continue
+            facts(OUT, say, apps, WindowsLoopDesktop(CaptureLease(lambda on, label: True), start_apps=apps), job["facts"] if isinstance(job["facts"], list) else ()); continue
         for exe in job.get("close", ["mspaint", "notepad", "win32calc", "CalculatorApp", "chrome", "msedge", "firefox"]):
             subprocess.run(["taskkill", "/f", "/im", exe + ".exe"], capture_output=True)
         if job.get("start"): os.startfile(job["start"]); time.sleep(4)
@@ -239,7 +239,7 @@ def work(shop=None):
                 result = session.run()
                 if callable(getattr(desktop, "hand_home", None)): desktop.hand_home()
             row.update(status=result.status, message=result.message[:400], evidence=result.evidence[:300], steps=result.steps, calls=result.calls, cost=round(result.cost, 4),
-                       blocked=[str(b)[:200] for b in result.blocked][:20], look_ms=result.look_ms, act_ms=result.act_ms, check_ms=result.check_ms,
+                       blocked=[str(b)[:200] for b in result.blocked][:20], look_ms=result.look_ms, act_ms=result.act_ms, check_ms=result.check_ms, answer_ms=getattr(result, "answer_ms", []),
                        first_action_ms=result.first_action_ms, reply_first_ms=result.reply_first_ms, reply_end_ms=result.reply_end_ms, reply_done=result.reply_done,
                        check_stops=result.check_stops, actions=[str(a)[:160] for a in result.actions][:160])
         except Exception as error:
