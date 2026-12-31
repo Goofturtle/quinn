@@ -186,6 +186,9 @@ def work(shop=None):
     for job in JOBS:
         name = relay.task = job["name"]
         if job.get("probe"): probe_apps(job["probe"]); continue
+        if job.get("typetest"):
+            from typetest import run as type_test
+            type_test(OUT, say); continue
         for exe in job.get("close", ["mspaint", "notepad", "win32calc", "CalculatorApp", "chrome", "msedge", "firefox"]):
             subprocess.run(["taskkill", "/f", "/im", exe + ".exe"], capture_output=True)
         if job.get("start"): os.startfile(job["start"]); time.sleep(4)
